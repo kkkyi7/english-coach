@@ -1,0 +1,3304 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>🇺🇸 English Daily Coach — 每日英语教练</title>
+
+<!-- PWA: iOS 专用设置 -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="英语教练">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+
+<!-- PWA: 通用设置 -->
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#4361ee">
+<meta name="mobile-web-app-capable" content="yes">
+<style>
+  :root {
+    --primary: #2563eb;
+    --primary-light: #dbeafe;
+    --accent: #f59e0b;
+    --accent-light: #fef3c7;
+    --green: #10b981;
+    --green-light: #d1fae5;
+    --red: #ef4444;
+    --red-light: #fee2e2;
+    --purple: #7c3aed;
+    --purple-light: #ede9fe;
+    --pink: #ec4899;
+    --pink-light: #fce7f3;
+    --gray: #6b7280;
+    --gray-light: #f3f4f6;
+    --white: #ffffff;
+    --dark: #1f2937;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', -apple-system, sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    padding: 16px;
+  }
+
+  .app-container {
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  .app-header {
+    text-align: center;
+    color: white;
+    padding: 24px 0 16px;
+  }
+
+  .app-header h1 {
+    font-size: 2rem;
+    font-weight: 800;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.2);
+  }
+
+  .app-header p {
+    font-size: 1rem;
+    opacity: 0.85;
+    margin-top: 6px;
+  }
+
+  .streak-bar {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    margin-top: 12px;
+  }
+
+  .streak-item {
+    background: rgba(255,255,255,0.2);
+    border-radius: 20px;
+    padding: 6px 16px;
+    color: white;
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+
+  /* NAV TABS */
+  .nav-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    background: white;
+    border-radius: 16px 16px 0 0;
+    padding: 12px 12px 0;
+    margin-top: 16px;
+    overflow-x: auto;
+  }
+
+  .nav-tab {
+    background: none;
+    border: none;
+    padding: 8px 14px;
+    border-radius: 10px 10px 0 0;
+    cursor: pointer;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--gray);
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+
+  .nav-tab:hover { background: var(--gray-light); color: var(--dark); }
+  .nav-tab.active { background: var(--primary); color: white; }
+
+  /* PANELS */
+  .panel {
+    display: none;
+    background: white;
+    border-radius: 0 0 16px 16px;
+    padding: 24px;
+    min-height: 500px;
+  }
+
+  .panel.active { display: block; }
+
+  /* SECTION HEADERS */
+  .section-title {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--dark);
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .section-sub {
+    color: var(--gray);
+    font-size: 0.9rem;
+    margin-bottom: 20px;
+  }
+
+  /* LESSON TIMER */
+  .lesson-timer {
+    background: linear-gradient(135deg, #2563eb, #7c3aed);
+    border-radius: 16px;
+    padding: 20px;
+    color: white;
+    text-align: center;
+    margin-bottom: 20px;
+  }
+
+  .timer-display {
+    font-size: 3rem;
+    font-weight: 800;
+    letter-spacing: 2px;
+  }
+
+  .timer-label { font-size: 0.9rem; opacity: 0.8; margin-top: 4px; }
+
+  .timer-btn {
+    background: rgba(255,255,255,0.25);
+    border: 2px solid rgba(255,255,255,0.5);
+    color: white;
+    border-radius: 12px;
+    padding: 8px 20px;
+    margin: 10px 6px 0;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.9rem;
+    transition: all 0.2s;
+  }
+
+  .timer-btn:hover { background: rgba(255,255,255,0.4); }
+
+  /* LESSON SEGMENTS */
+  .lesson-segments {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .segment-card {
+    border-radius: 12px;
+    padding: 16px;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: 2px solid transparent;
+  }
+
+  .segment-card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+  .segment-card.done { opacity: 0.6; }
+
+  .seg-vocab { background: var(--primary-light); border-color: var(--primary); }
+  .seg-listen { background: var(--green-light); border-color: var(--green); }
+  .seg-grammar { background: var(--accent-light); border-color: var(--accent); }
+  .seg-speak { background: var(--purple-light); border-color: var(--purple); }
+  .seg-practice { background: var(--pink-light); border-color: var(--pink); }
+
+  .seg-icon { font-size: 1.6rem; margin-bottom: 6px; }
+  .seg-title { font-weight: 700; font-size: 0.9rem; color: var(--dark); }
+  .seg-duration { font-size: 0.78rem; color: var(--gray); margin-top: 2px; }
+  .seg-check { font-size: 1.1rem; float: right; }
+
+  /* LESSON CONTENT AREA */
+  .lesson-content {
+    background: var(--gray-light);
+    border-radius: 16px;
+    padding: 20px;
+    min-height: 200px;
+  }
+
+  .lesson-content h3 {
+    font-size: 1.1rem;
+    color: var(--primary);
+    margin-bottom: 12px;
+    font-weight: 700;
+  }
+
+  /* VOCAB WORDS */
+  .vocab-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 10px;
+    margin-top: 12px;
+  }
+
+  .vocab-item {
+    background: white;
+    border-radius: 10px;
+    padding: 12px 14px;
+    border-left: 4px solid var(--primary);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .vocab-item:hover { transform: translateX(4px); box-shadow: 0 4px 14px rgba(0,0,0,0.12); border-left-color: var(--purple); }
+  .vocab-word { font-weight: 700; color: var(--dark); font-size: 1rem; }
+  .vocab-pron { font-size: 0.78rem; color: var(--gray); font-style: italic; }
+  .vocab-trans { font-size: 0.85rem; color: var(--primary); margin-top: 4px; }
+  .vocab-example { font-size: 0.8rem; color: var(--gray); margin-top: 4px; font-style: italic; }
+
+  /* GRAMMAR BOXES */
+  .grammar-rule {
+    background: var(--accent-light);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 14px;
+    border-left: 4px solid var(--accent);
+  }
+
+  .grammar-rule h4 { font-weight: 700; color: var(--dark); margin-bottom: 8px; font-size: 1rem; }
+  .grammar-formula {
+    background: white;
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-family: monospace;
+    font-size: 0.95rem;
+    color: var(--primary);
+    font-weight: 700;
+    margin: 8px 0;
+    letter-spacing: 1px;
+  }
+
+  .grammar-examples { margin-top: 8px; }
+  .grammar-ex { font-size: 0.88rem; color: var(--dark); padding: 4px 0; }
+  .grammar-ex .en { font-weight: 600; color: var(--primary); }
+  .grammar-ex .cn { color: var(--gray); font-size: 0.82rem; }
+
+  /* SPEAKING */
+  .phrase-list { margin-top: 10px; }
+
+  .phrase-item {
+    background: white;
+    border-radius: 10px;
+    padding: 14px;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border: 1px solid #e5e7eb;
+    transition: all 0.2s;
+  }
+
+  .phrase-item:hover { border-color: var(--purple); }
+  .phrase-text { font-weight: 600; color: var(--dark); font-size: 1rem; }
+  .phrase-cn { font-size: 0.83rem; color: var(--gray); margin-top: 2px; }
+  .speak-btn {
+    background: var(--purple);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 14px;
+    cursor: pointer;
+    font-size: 0.8rem;
+    font-weight: 600;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .speak-btn:hover { background: #6d28d9; }
+  .speak-btn.recording { background: var(--red); animation: pulse 1s infinite; }
+
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.6} }
+
+  /* FLASHCARDS */
+  .flashcard-container {
+    perspective: 1000px;
+    margin: 0 auto 20px;
+    width: 100%;
+    max-width: 400px;
+  }
+
+  .flashcard {
+    position: relative;
+    width: 100%;
+    height: 220px;
+    transform-style: preserve-3d;
+    transition: transform 0.6s;
+    cursor: pointer;
+  }
+
+  .flashcard.flipped { transform: rotateY(180deg); }
+
+  .card-front, .card-back {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    border-radius: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    text-align: center;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+  }
+
+  .card-front {
+    background: linear-gradient(135deg, #2563eb, #7c3aed);
+    color: white;
+  }
+
+  .card-back {
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: white;
+    transform: rotateY(180deg);
+  }
+
+  .card-word { font-size: 2rem; font-weight: 800; margin-bottom: 8px; }
+  .card-pron { font-size: 1rem; opacity: 0.8; font-style: italic; }
+  .card-hint { font-size: 0.85rem; opacity: 0.7; margin-top: 12px; }
+  .card-trans { font-size: 1.5rem; font-weight: 700; margin-bottom: 8px; }
+  .card-example { font-size: 0.9rem; opacity: 0.9; line-height: 1.5; }
+
+  .card-controls {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    margin: 16px 0;
+  }
+
+  .card-btn {
+    border: none;
+    border-radius: 12px;
+    padding: 12px 24px;
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 0.9rem;
+    transition: all 0.2s;
+  }
+
+  .btn-hard { background: var(--red-light); color: var(--red); }
+  .btn-ok { background: var(--accent-light); color: #d97706; }
+  .btn-easy { background: var(--green-light); color: var(--green); }
+  .btn-hard:hover { background: var(--red); color: white; }
+  .btn-ok:hover { background: var(--accent); color: white; }
+  .btn-easy:hover { background: var(--green); color: white; }
+
+  .card-progress {
+    text-align: center;
+    color: var(--gray);
+    font-size: 0.85rem;
+    margin-bottom: 12px;
+  }
+
+  .progress-bar {
+    background: #e5e7eb;
+    border-radius: 99px;
+    height: 6px;
+    overflow: hidden;
+    margin-top: 6px;
+  }
+
+  .progress-fill {
+    background: linear-gradient(90deg, var(--primary), var(--purple));
+    height: 100%;
+    border-radius: 99px;
+    transition: width 0.4s;
+  }
+
+  /* CHAT CAFE */
+  .chat-box {
+    border: 2px solid #e5e7eb;
+    border-radius: 16px;
+    height: 380px;
+    overflow-y: auto;
+    padding: 16px;
+    margin-bottom: 12px;
+    background: #fafafa;
+    scroll-behavior: smooth;
+  }
+
+  .chat-msg {
+    margin-bottom: 14px;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+
+  .chat-msg.user { flex-direction: row-reverse; }
+
+  .chat-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    flex-shrink: 0;
+  }
+
+  .avatar-ai { background: var(--primary-light); }
+  .avatar-user { background: var(--purple-light); }
+
+  .chat-bubble {
+    max-width: 75%;
+    border-radius: 16px;
+    padding: 12px 16px;
+    font-size: 0.9rem;
+    line-height: 1.6;
+  }
+
+  .bubble-ai {
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-top-left-radius: 4px;
+  }
+
+  .bubble-user {
+    background: var(--primary);
+    color: white;
+    border-top-right-radius: 4px;
+  }
+
+  .correction-tag {
+    background: var(--red-light);
+    border: 1px solid var(--red);
+    border-radius: 8px;
+    padding: 6px 10px;
+    margin-top: 8px;
+    font-size: 0.82rem;
+    color: var(--red);
+  }
+
+  .correction-tag .correct {
+    color: var(--green);
+    font-weight: 700;
+  }
+
+  .chat-input-row {
+    display: flex;
+    gap: 10px;
+  }
+
+  .chat-input {
+    flex: 1;
+    border: 2px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 12px 16px;
+    font-size: 0.9rem;
+    outline: none;
+    transition: border-color 0.2s;
+    font-family: inherit;
+  }
+
+  .chat-input:focus { border-color: var(--primary); }
+
+  .send-btn {
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    padding: 12px 20px;
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 0.9rem;
+    transition: all 0.2s;
+  }
+  .send-btn:hover { background: #1d4ed8; }
+
+  /* CULTURAL RECS */
+  .rec-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+
+  .rec-card {
+    background: var(--gray-light);
+    border-radius: 14px;
+    padding: 18px;
+    border: 2px solid transparent;
+    transition: all 0.2s;
+  }
+
+  .rec-card:hover { border-color: var(--primary); background: var(--primary-light); }
+  .rec-type { font-size: 0.75rem; font-weight: 700; color: var(--gray); text-transform: uppercase; letter-spacing: 1px; }
+  .rec-title { font-size: 1.05rem; font-weight: 700; color: var(--dark); margin: 6px 0 4px; }
+  .rec-level { display: inline-block; background: var(--green-light); color: var(--green); font-size: 0.75rem; padding: 2px 8px; border-radius: 20px; font-weight: 600; }
+  .rec-why { font-size: 0.83rem; color: var(--gray); margin-top: 8px; line-height: 1.5; }
+
+  .comprehension-q {
+    background: var(--accent-light);
+    border-radius: 12px;
+    padding: 16px;
+    margin-top: 14px;
+    border-left: 4px solid var(--accent);
+  }
+
+  .comprehension-q h4 { font-weight: 700; color: var(--dark); margin-bottom: 10px; }
+
+  .q-item {
+    background: white;
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin-bottom: 8px;
+    font-size: 0.88rem;
+    color: var(--dark);
+    cursor: pointer;
+    transition: all 0.2s;
+    border: 2px solid transparent;
+  }
+
+  .q-item:hover { border-color: var(--primary); }
+  .q-input { width: 100%; border: 1.5px solid #e5e7eb; border-radius: 8px; padding: 8px 12px; font-size: 0.88rem; margin-top: 6px; outline: none; font-family: inherit; }
+  .q-input:focus { border-color: var(--primary); }
+
+  /* ERROR LOG */
+  .error-log-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+
+  .week-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  .stat-card {
+    background: var(--gray-light);
+    border-radius: 12px;
+    padding: 16px;
+    text-align: center;
+  }
+
+  .stat-num { font-size: 2rem; font-weight: 800; color: var(--primary); }
+  .stat-label { font-size: 0.8rem; color: var(--gray); margin-top: 4px; }
+
+  .error-item {
+    background: var(--red-light);
+    border-radius: 10px;
+    padding: 14px;
+    margin-bottom: 10px;
+    border-left: 4px solid var(--red);
+  }
+
+  .error-wrong { color: var(--red); font-weight: 600; text-decoration: line-through; font-size: 0.9rem; }
+  .error-right { color: var(--green); font-weight: 700; font-size: 0.95rem; margin: 4px 0; }
+  .error-explain { color: var(--gray); font-size: 0.82rem; }
+  .error-count { float: right; background: var(--red); color: white; border-radius: 20px; padding: 2px 10px; font-size: 0.75rem; font-weight: 700; }
+
+  .add-error-form {
+    background: var(--gray-light);
+    border-radius: 12px;
+    padding: 16px;
+    margin-top: 16px;
+  }
+
+  .add-error-form h4 { font-weight: 700; margin-bottom: 10px; color: var(--dark); }
+  .form-row { display: flex; gap: 10px; margin-bottom: 8px; }
+  .form-input {
+    flex: 1;
+    border: 1.5px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 0.88rem;
+    outline: none;
+    font-family: inherit;
+    background: white;
+  }
+  .form-input:focus { border-color: var(--primary); }
+  .add-btn {
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 18px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.88rem;
+  }
+
+  /* 30-DAY PLAN */
+  .plan-overview {
+    background: linear-gradient(135deg, #2563eb, #7c3aed);
+    border-radius: 16px;
+    padding: 20px;
+    color: white;
+    margin-bottom: 20px;
+  }
+
+  .plan-overview h3 { font-size: 1.2rem; font-weight: 800; margin-bottom: 8px; }
+  .plan-overview p { opacity: 0.85; font-size: 0.9rem; line-height: 1.6; }
+
+  .week-block {
+    background: var(--gray-light);
+    border-radius: 14px;
+    padding: 18px;
+    margin-bottom: 14px;
+  }
+
+  .week-title {
+    font-weight: 700;
+    color: var(--dark);
+    font-size: 1rem;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .week-badge {
+    background: var(--primary);
+    color: white;
+    border-radius: 20px;
+    padding: 2px 10px;
+    font-size: 0.75rem;
+  }
+
+  .day-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+  }
+
+  .day-cell {
+    background: white;
+    border-radius: 8px;
+    padding: 8px 4px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: 2px solid transparent;
+    font-size: 0.75rem;
+  }
+
+  .day-cell:hover { border-color: var(--primary); }
+  .day-cell.completed { background: var(--green-light); border-color: var(--green); }
+  .day-cell.today { background: var(--primary); color: white; border-color: var(--primary); }
+  .day-cell.locked { background: #f9fafb; color: #d1d5db; cursor: not-allowed; }
+  .day-num { font-weight: 700; font-size: 0.85rem; }
+  .day-topic { font-size: 0.65rem; color: var(--gray); margin-top: 2px; line-height: 1.3; }
+  .day-cell.completed .day-topic { color: var(--green); }
+  .day-cell.today .day-topic { color: rgba(255,255,255,0.8); }
+
+  /* ACCENT PRACTICE */
+  .accent-intro {
+    background: var(--purple-light);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 16px;
+    border-left: 4px solid var(--purple);
+  }
+
+  .accent-intro p { font-size: 0.88rem; color: var(--dark); line-height: 1.6; }
+
+  .accent-item {
+    background: white;
+    border: 2px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 10px;
+    transition: all 0.2s;
+  }
+
+  .accent-item:hover { border-color: var(--purple); }
+  .accent-phrase { font-size: 1.1rem; font-weight: 700; color: var(--dark); }
+  .accent-phonetic { font-size: 0.85rem; color: var(--purple); font-style: italic; margin: 4px 0; }
+  .accent-tips { font-size: 0.82rem; color: var(--gray); }
+  .accent-controls { display: flex; gap: 8px; margin-top: 10px; align-items: center; }
+
+  .play-btn {
+    background: var(--purple-light);
+    color: var(--purple);
+    border: 2px solid var(--purple);
+    border-radius: 8px;
+    padding: 6px 14px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.82rem;
+    transition: all 0.2s;
+  }
+
+  .play-btn:hover { background: var(--purple); color: white; }
+
+  .score-stars { display: flex; gap: 4px; }
+  .star { font-size: 1.1rem; cursor: pointer; color: #e5e7eb; transition: color 0.1s; }
+  .star.lit { color: var(--accent); }
+  .star:hover { color: var(--accent); }
+
+  /* BUTTONS */
+  .btn-primary {
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 10px 20px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.9rem;
+    transition: all 0.2s;
+  }
+
+  .btn-primary:hover { background: #1d4ed8; transform: translateY(-1px); }
+
+  /* UTILITY */
+  .badge {
+    display: inline-block;
+    border-radius: 20px;
+    padding: 3px 10px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    margin-right: 4px;
+  }
+
+  .badge-blue { background: var(--primary-light); color: var(--primary); }
+  .badge-green { background: var(--green-light); color: var(--green); }
+  .badge-yellow { background: var(--accent-light); color: #d97706; }
+
+  .divider {
+    border: none;
+    border-top: 1.5px solid #e5e7eb;
+    margin: 20px 0;
+  }
+
+  .tip-box {
+    background: var(--green-light);
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 0.85rem;
+    color: #065f46;
+    margin-top: 10px;
+    border-left: 4px solid var(--green);
+  }
+
+  .tip-box strong { font-weight: 700; }
+
+  /* RESPONSIVE */
+  @media (max-width: 600px) {
+    .nav-tab { font-size: 0.72rem; padding: 6px 10px; }
+    .day-grid { grid-template-columns: repeat(7, 1fr); }
+    .day-cell { padding: 6px 2px; }
+    .week-stats { grid-template-columns: repeat(3, 1fr); }
+    .card-word { font-size: 1.5rem; }
+    .lesson-segments { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  /* ===== PROFILE / LEVEL MODAL ===== */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.55);
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .modal-overlay.hidden { display: none; }
+
+  .modal-card {
+    background: white;
+    border-radius: 20px;
+    padding: 28px;
+    max-width: 480px;
+    width: 100%;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+
+  .modal-title { font-size: 1.4rem; font-weight: 800; color: var(--dark); margin-bottom: 6px; }
+  .modal-sub { color: var(--gray); font-size: 0.88rem; margin-bottom: 20px; line-height: 1.5; }
+
+  .profile-name-input {
+    width: 100%;
+    border: 2px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 12px 16px;
+    font-size: 1rem;
+    outline: none;
+    font-family: inherit;
+    margin-bottom: 16px;
+    transition: border-color 0.2s;
+  }
+  .profile-name-input:focus { border-color: var(--primary); }
+
+  .level-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  .level-grid .level-btn:last-child { grid-column: span 2; }
+
+  .level-btn {
+    border: 2px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 12px 14px;
+    cursor: pointer;
+    background: white;
+    text-align: left;
+    transition: all 0.2s;
+    font-family: inherit;
+    position: relative;
+  }
+  .level-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+  .level-btn.selected { border-width: 2px; }
+  .level-btn-tag {
+    display: inline-block;
+    border-radius: 6px;
+    padding: 2px 8px;
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: white;
+    margin-bottom: 6px;
+  }
+  .level-btn-name { font-weight: 700; font-size: 0.9rem; color: var(--dark); margin-bottom: 3px; }
+  .level-btn-desc { font-size: 0.74rem; color: var(--gray); line-height: 1.4; }
+  .level-btn-check { position: absolute; top: 10px; right: 12px; font-size: 1.1rem; display: none; }
+  .level-btn.selected .level-btn-check { display: block; }
+
+  .profile-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+  .profile-item {
+    background: var(--gray-light);
+    border-radius: 10px;
+    padding: 12px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: 2px solid transparent;
+  }
+  .profile-item:hover { border-color: var(--primary); background: var(--primary-light); }
+  .profile-item.active-profile { border-color: var(--green); background: var(--green-light); }
+  .profile-item-name { font-weight: 700; color: var(--dark); font-size: 0.95rem; }
+  .profile-item-level { font-size: 0.78rem; color: var(--gray); margin-top: 2px; }
+  .profile-item-badge { font-size: 0.72rem; background: var(--green); color: white; border-radius: 20px; padding: 2px 8px; font-weight: 700; }
+
+  .modal-btn {
+    width: 100%;
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    padding: 13px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.2s;
+    margin-bottom: 8px;
+  }
+  .modal-btn:hover { background: #1d4ed8; }
+  .modal-btn.secondary { background: var(--gray-light); color: var(--dark); }
+  .modal-btn.secondary:hover { background: #e5e7eb; }
+
+  .divider-or {
+    text-align: center; color: var(--gray); font-size: 0.8rem;
+    margin: 4px 0 12px; position: relative;
+  }
+  .divider-or::before, .divider-or::after {
+    content: ''; position: absolute; top: 50%;
+    width: 42%; height: 1px; background: #e5e7eb;
+  }
+  .divider-or::before { left: 0; }
+  .divider-or::after { right: 0; }
+
+  .settings-btn {
+    background: rgba(255,255,255,0.2);
+    border: 1.5px solid rgba(255,255,255,0.4);
+    color: white;
+    border-radius: 10px;
+    padding: 7px 14px;
+    cursor: pointer;
+    font-size: 0.8rem;
+    font-weight: 600;
+    transition: all 0.2s;
+    font-family: inherit;
+    white-space: nowrap;
+  }
+  .settings-btn:hover { background: rgba(255,255,255,0.35); }
+
+  .level-badge { cursor: pointer; }
+  .level-badge:hover { opacity: 0.85; }
+  .user-badge { background: rgba(255,255,255,0.25); cursor: pointer; }
+  .user-badge:hover { background: rgba(255,255,255,0.35); }
+
+  .add-profile-form {
+    background: var(--gray-light);
+    border-radius: 12px;
+    padding: 16px;
+    margin-top: 12px;
+  }
+  .add-profile-form h4 { font-weight: 700; color: var(--dark); margin-bottom: 12px; }
+
+  /* ===== ACHIEVEMENT TOAST ===== */
+  .achievement-toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    padding: 16px 20px;
+    border-radius: 16px;
+    z-index: 99999;
+    box-shadow: 0 8px 28px rgba(0,0,0,0.3);
+    text-align: center;
+    min-width: 180px;
+    animation: toastSlideIn 0.4s ease;
+    transition: opacity 0.4s, transform 0.4s;
+  }
+  @keyframes toastSlideIn {
+    from { transform: translateX(120px); opacity: 0; }
+    to   { transform: translateX(0);     opacity: 1; }
+  }
+
+  /* ===== MASTERY STARS ===== */
+  .mastery-stars { color: #f59e0b; letter-spacing: -1px; font-size: 0.85rem; }
+
+  /* ===== DUE TODAY INDICATOR ===== */
+  .vocab-item.is-due { border-left-color: #2563eb; background: #f0f7ff; }
+
+</style>
+</head>
+<body>
+<div class="app-container">
+
+  <!-- HEADER -->
+  <div class="app-header">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+      <div>
+        <h1>🇺🇸 English Daily Coach</h1>
+        <p>你的私人英语老师 · Your Personal English Teacher</p>
+      </div>
+      <button class="settings-btn" onclick="showSettingsModal()">⚙️ 用户 / 等级</button>
+    </div>
+    <div class="streak-bar">
+      <span class="streak-item">🔥 连续 <span id="streak-num">1</span> 天</span>
+      <span class="streak-item level-badge" id="level-badge" onclick="showSettingsModal()">⭐ B1+ 中级</span>
+      <span class="streak-item">📅 Day <span id="day-num">1</span> / 30</span>
+      <span class="streak-item user-badge" id="user-badge" onclick="showSettingsModal()">👤 ...</span>
+    </div>
+  </div>
+
+  <!-- NAVIGATION -->
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showPanel(this,'lesson')">📚 今日课程</button>
+    <button class="nav-tab" onclick="showPanel(this,'flashcard')">🃏 记忆卡</button>
+    <button class="nav-tab" onclick="showPanel(this,'cafe')">☕ 咖啡馆对话</button>
+    <button class="nav-tab" onclick="showPanel(this,'grammar')">📐 语法简化</button>
+    <button class="nav-tab" onclick="showPanel(this,'culture')">🎬 文化沉浸</button>
+    <button class="nav-tab" onclick="showPanel(this,'errors')">📝 错误记录</button>
+    <button class="nav-tab" onclick="showPanel(this,'accent')">🎙️ 口音练习</button>
+    <button class="nav-tab" onclick="showPanel(this,'plan')">🗓️ 30天计划</button>
+  </div>
+
+  <!-- ==================== PANEL 1: TODAY'S LESSON ==================== -->
+  <div class="panel active" id="panel-lesson">
+    <div class="lesson-timer">
+      <div class="timer-display" id="timer-display">20:00</div>
+      <div class="timer-label">今日课程时间 · Today's Lesson Time</div>
+      <div>
+        <button class="timer-btn" onclick="startTimer()">▶ 开始 Start</button>
+        <button class="timer-btn" onclick="pauseTimer()">⏸ 暂停 Pause</button>
+        <button class="timer-btn" onclick="resetTimer()">↺ 重置 Reset</button>
+      </div>
+    </div>
+
+    <div class="lesson-segments">
+      <div class="segment-card seg-vocab" onclick="loadSegment('vocab')">
+        <span class="seg-check" id="check-vocab"></span>
+        <div class="seg-icon">📖</div>
+        <div class="seg-title">词汇 Vocabulary</div>
+        <div class="seg-duration">⏱ 5分钟</div>
+      </div>
+      <div class="segment-card seg-listen" onclick="loadSegment('listen')">
+        <span class="seg-check" id="check-listen"></span>
+        <div class="seg-icon">🎧</div>
+        <div class="seg-title">听力 Listening</div>
+        <div class="seg-duration">⏱ 4分钟</div>
+      </div>
+      <div class="segment-card seg-grammar" onclick="loadSegment('grammar-seg')">
+        <span class="seg-check" id="check-grammar"></span>
+        <div class="seg-icon">📐</div>
+        <div class="seg-title">语法 Grammar</div>
+        <div class="seg-duration">⏱ 4分钟</div>
+      </div>
+      <div class="segment-card seg-speak" onclick="loadSegment('speak')">
+        <span class="seg-check" id="check-speak"></span>
+        <div class="seg-icon">🗣️</div>
+        <div class="seg-title">口语 Speaking</div>
+        <div class="seg-duration">⏱ 4分钟</div>
+      </div>
+      <div class="segment-card seg-practice" onclick="loadSegment('practice')">
+        <span class="seg-check" id="check-practice"></span>
+        <div class="seg-icon">✍️</div>
+        <div class="seg-title">练习 Practice</div>
+        <div class="seg-duration">⏱ 3分钟</div>
+      </div>
+    </div>
+
+    <div class="lesson-content" id="lesson-content">
+      <h3>👆 点击上方卡片开始今天的学习！</h3>
+      <p style="color:var(--gray);font-size:0.9rem;margin-top:8px;" id="lesson-level-line">等级加载中...</p>
+      <div class="tip-box" style="margin-top:16px;" id="lesson-tip-box">
+        <strong>💡 今日目标：</strong> 点击「词汇」卡片查看今日词汇，完成所有5个模块即可记录为今天学习！
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== PANEL 2: FLASHCARDS ==================== -->
+  <div class="panel" id="panel-flashcard">
+    <div class="section-title">🃏 记忆卡 · Flashcards</div>
+    <div class="section-sub">间隔重复法 · 50张单词卡 · 点击卡片翻转查看答案</div>
+
+    <div class="card-progress">
+      卡片 <span id="card-current">1</span> / <span id="card-total">50</span>
+      &nbsp;·&nbsp; ✅ 已掌握 <span id="card-mastered">0</span> 张
+      <div class="progress-bar" style="margin-top:8px;">
+        <div class="progress-fill" id="card-progress-fill" style="width:2%"></div>
+      </div>
+    </div>
+
+    <div class="flashcard-container">
+      <div class="flashcard" id="flashcard" onclick="flipCard()">
+        <div class="card-front">
+          <div class="card-word" id="card-word">hello</div>
+          <div class="card-pron" id="card-pron">/həˈloʊ/</div>
+          <div class="card-hint">👆 点击翻转 · Tap to flip</div>
+        </div>
+        <div class="card-back">
+          <div class="card-trans" id="card-trans">你好</div>
+          <div class="card-example" id="card-example">"Hello! My name is Li Ming." <br>你好！我叫李明。</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card-controls">
+      <button class="card-btn btn-hard" onclick="rateCard('hard')">😰 很难<br><small>再学一次</small></button>
+      <button class="card-btn btn-ok" onclick="rateCard('ok')">🙂 还好<br><small>明天复习</small></button>
+      <button class="card-btn btn-easy" onclick="rateCard('easy')">😄 简单<br><small>三天后复习</small></button>
+    </div>
+
+    <div class="tip-box">
+      <strong>💡 间隔重复法：</strong> 难的单词更频繁复习，简单的隔几天复习，这样记忆效果最好！
+    </div>
+  </div>
+
+  <!-- ==================== PANEL 3: CAFE CHAT ==================== -->
+  <div class="panel" id="panel-cafe">
+    <div class="section-title">☕ 咖啡馆英语对话</div>
+    <div class="section-sub">像朋友一样聊天 · 我会纠正你的错误并用英语解释</div>
+
+    <div class="chat-box" id="chat-box">
+      <div class="chat-msg">
+        <div class="chat-avatar avatar-ai">🧑‍🏫</div>
+        <div class="chat-bubble bubble-ai">
+          Hey! Good to see you stepping up to intermediate level! ☕<br><br>
+          I will push your English further today. No more simple sentences — I want to see <strong>complex ideas expressed clearly</strong>.<br><br>
+          <strong>Today's discussion topic:</strong> <em>"Do you think social media has done more harm than good? Why?"</em><br><br>
+          Try using phrases like: <em>"From my perspective..."</em> / <em>"On the contrary..."</em> / <em>"To a certain extent..."</em><br><br>
+          I will correct your grammar AND suggest more sophisticated vocabulary. Let's go! 💪
+        </div>
+      </div>
+    </div>
+
+    <div class="chat-input-row">
+      <input type="text" class="chat-input" id="chat-input" placeholder="在这里用英文输入... Type in English here..." onkeypress="handleChatKey(event)">
+      <button class="send-btn" onclick="sendChat()">发送 Send</button>
+    </div>
+
+    <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
+      <span style="font-size:0.82rem;color:var(--gray);">论点句型：</span>
+      <button onclick="fillChat('From my perspective, social media')" style="background:var(--primary-light);color:var(--primary);border:none;border-radius:8px;padding:4px 10px;cursor:pointer;font-size:0.8rem;">From my perspective...</button>
+      <button onclick="fillChat('On the contrary, one could argue that')" style="background:var(--primary-light);color:var(--primary);border:none;border-radius:8px;padding:4px 10px;cursor:pointer;font-size:0.8rem;">On the contrary...</button>
+      <button onclick="fillChat('To a certain extent, I agree that')" style="background:var(--primary-light);color:var(--primary);border:none;border-radius:8px;padding:4px 10px;cursor:pointer;font-size:0.8rem;">To a certain extent...</button>
+      <button onclick="fillChat('It is worth pointing out that')" style="background:var(--primary-light);color:var(--primary);border:none;border-radius:8px;padding:4px 10px;cursor:pointer;font-size:0.8rem;">It is worth pointing out...</button>
+      <button onclick="fillChat('While I acknowledge that, I would argue')" style="background:var(--primary-light);color:var(--primary);border:none;border-radius:8px;padding:4px 10px;cursor:pointer;font-size:0.8rem;">While I acknowledge...</button>
+    </div>
+  </div>
+
+  <!-- ==================== PANEL 4: GRAMMAR ==================== -->
+  <div class="panel" id="panel-grammar">
+    <div class="section-title">📐 语法简化器 · Grammar Simplified</div>
+    <div class="section-sub">用简单的例子理解英语规则，就像搭积木一样！</div>
+
+    <div class="grammar-rule">
+      <h4>📌 规则 1：第二条件句 — 与现实相反的假设</h4>
+      <div class="grammar-formula">If + 主语 + <span style="color:var(--red);">过去式</span>, 主语 + <span style="color:var(--red);">would</span> + 动词原形</div>
+      <div class="grammar-examples">
+        <div class="grammar-ex"><span class="en">If I <span style="color:var(--red);">had</span> more money, I <span style="color:var(--red);">would travel</span> the world.</span> <span class="cn">— 如果我有更多钱（实际没有），我就会环游世界。</span></div>
+        <div class="grammar-ex"><span class="en">If she <span style="color:var(--red);">were</span> here, she <span style="color:var(--red);">would know</span> what to do.</span> <span class="cn">— 如果她在（实际不在），她就会知道怎么做。</span></div>
+        <div class="grammar-ex"><span class="en">❌ "If I <u>was</u> you" → ✅ "If I <strong>were</strong> you"</span> <span class="cn">— 虚拟语气中一律用 were，不用 was！</span></div>
+      </div>
+      <div class="tip-box" style="margin-top:10px;">💡 <strong>判断标准：</strong>说的是现实 → 用一般现在时。说的是"假设/非现实" → 用 If + 过去式 + would。</div>
+    </div>
+
+    <div class="grammar-rule">
+      <h4>📌 规则 2：第三条件句 — 对过去的虚拟</h4>
+      <div class="grammar-formula">If + 主语 + <span style="color:var(--red);">had</span> + 过去分词, 主语 + <span style="color:var(--red);">would have</span> + 过去分词</div>
+      <div class="grammar-examples">
+        <div class="grammar-ex"><span class="en">If I <span style="color:var(--red);">had studied</span> harder, I <span style="color:var(--red);">would have passed</span>.</span> <span class="cn">— 如果我当时更努力（没有），我就通过了（没通过）。</span></div>
+        <div class="grammar-ex"><span class="en">If you <span style="color:var(--red);">had told</span> me, I <span style="color:var(--red);">would have helped</span>.</span> <span class="cn">— 如果你告诉了我（没有），我就会帮你了。</span></div>
+      </div>
+      <div class="tip-box" style="margin-top:10px;">💡 <strong>记忆口诀：</strong>3rd conditional = "后悔句"，用来表达对过去已发生事情的遗憾或假设。</div>
+    </div>
+
+    <div class="grammar-rule">
+      <h4>📌 规则 3：被动语态 Passive Voice</h4>
+      <div class="grammar-formula">主语 + <span style="color:var(--primary);">be</span> + <span style="color:var(--red);">过去分词</span> (+ by + 执行者)</div>
+      <div class="grammar-examples">
+        <div class="grammar-ex"><span class="en">主动: "Scientists <span style="color:var(--primary);">discovered</span> a new planet."</span> <span class="cn">— 科学家发现了一颗新星。</span></div>
+        <div class="grammar-ex"><span class="en">被动: "A new planet <span style="color:var(--red);">was discovered</span> by scientists."</span> <span class="cn">— 一颗新星被科学家发现了。（强调星）</span></div>
+        <div class="grammar-ex"><span class="en">"English <span style="color:var(--red);">is spoken</span> by over a billion people."</span> <span class="cn">— 英语被超过十亿人使用。</span></div>
+      </div>
+      <div class="tip-box" style="margin-top:10px;">💡 <strong>何时用被动：</strong>① 执行者不重要或未知 ② 想强调被执行的对象 ③ 正式写作和新闻中极常见</div>
+    </div>
+
+    <div class="grammar-rule">
+      <h4>📌 规则 4：完成时 vs 过去时 （中国学生最易混淆！）</h4>
+      <div class="grammar-formula">过去时：明确过去时间 | 现在完成时：与现在有关联</div>
+      <div class="grammar-examples">
+        <div class="grammar-ex"><span class="en">✅ "I <span style="color:var(--primary);">have lived</span> here for three years." </span><span class="cn">— 我住在这里三年了（现在还住）</span></div>
+        <div class="grammar-ex"><span class="en">✅ "I <span style="color:var(--red);">lived</span> there in 2010." </span><span class="cn">— 我2010年住在那里（已经结束）</span></div>
+        <div class="grammar-ex"><span class="en">❌ "I have gone there yesterday." → ✅ "I <strong>went</strong> there yesterday."</span> <span class="cn">— 有 yesterday 就必须用过去时！</span></div>
+      </div>
+      <div class="tip-box" style="margin-top:10px;">💡 <strong>万能规则：</strong>看到 yesterday / last year / in 2020 等具体时间 → 一定用过去时，不用现在完成时！</div>
+    </div>
+
+    <div class="grammar-rule">
+      <h4>📌 规则 5：情态动词的高级用法 Modal Verbs</h4>
+      <div class="grammar-formula">must / can't → 极强推断 | should have / could have → 对过去的评价</div>
+      <div class="grammar-examples">
+        <div class="grammar-ex"><span class="en">"He <span style="color:var(--primary);">must be</span> exhausted." </span><span class="cn">— 他一定很累。（几乎确定）</span></div>
+        <div class="grammar-ex"><span class="en">"She <span style="color:var(--red);">can't have</span> said that." </span><span class="cn">— 她不可能说过那话。（强烈否定）</span></div>
+        <div class="grammar-ex"><span class="en">"You <span style="color:var(--accent);font-weight:700;">should have</span> told me sooner." </span><span class="cn">— 你早应该告诉我的。（批评过去的行为）</span></div>
+      </div>
+      <div class="tip-box" style="margin-top:10px;">💡 <strong>这是B2的标志：</strong>能用 must have / could have / should have 分析过去的情况，是英语高阶使用者的特征！</div>
+    </div>
+  </div>
+
+  <!-- ==================== PANEL 5: CULTURE ==================== -->
+  <div class="panel" id="panel-culture">
+    <div class="section-title">🎬 文化沉浸 · Cultural Immersion</div>
+    <div class="section-sub">通过娱乐学英语，最有趣的方式！</div>
+
+    <h3 style="font-weight:700;margin-bottom:12px;color:var(--dark);">📺 中级推荐资源 B1-B2</h3>
+    <div class="rec-grid">
+      <div class="rec-card">
+        <div class="rec-type">🎙️ 播客 Podcast</div>
+        <div class="rec-title">TED Talks Daily</div>
+        <span class="rec-level" style="background:var(--accent-light);color:#b45309;">中级 B1-B2</span>
+        <div class="rec-why">演讲者清晰、有结构，大量高频学术词汇。每集10-18分钟。练习完整论点的输入和理解。</div>
+      </div>
+      <div class="rec-card">
+        <div class="rec-type">📺 美剧 TV Show</div>
+        <div class="rec-title">The Crown / Suits</div>
+        <span class="rec-level" style="background:var(--accent-light);color:#b45309;">中级 B2</span>
+        <div class="rec-why">正式英语、职场表达、复杂句式。法律、政治词汇丰富。带字幕观看，注意人物的说话策略。</div>
+      </div>
+      <div class="rec-card">
+        <div class="rec-type">📰 新闻 News</div>
+        <div class="rec-title">BBC News / The Guardian</div>
+        <span class="rec-level" style="background:var(--accent-light);color:#b45309;">中级 B2</span>
+        <div class="rec-why">真实书面英语，大量被动语态和正式连接词。每天读一篇，找出5个不认识的词加入闪卡。</div>
+      </div>
+      <div class="rec-card">
+        <div class="rec-type">📖 书籍 Book</div>
+        <div class="rec-title">Animal Farm — George Orwell</div>
+        <span class="rec-level" style="background:var(--accent-light);color:#b45309;">中级 B1-B2</span>
+        <div class="rec-why">文字简洁有力，讽刺意味深，词汇B1级别。是理解英语隐喻和暗示表达的绝佳读物。</div>
+      </div>
+      <div class="rec-card">
+        <div class="rec-type">🎵 音乐 Music</div>
+        <div class="rec-title">Coldplay - "The Scientist"</div>
+        <span class="rec-level" style="background:var(--accent-light);color:#b45309;">中级 B1</span>
+        <div class="rec-why">诗意歌词，情感丰富，发音清晰。包含大量复杂句和隐喻，是练习情感表达的好素材。</div>
+      </div>
+      <div class="rec-card">
+        <div class="rec-type">🎬 电影 Movie</div>
+        <div class="rec-title">The Social Network / Moneyball</div>
+        <span class="rec-level" style="background:var(--accent-light);color:#b45309;">中级 B2</span>
+        <div class="rec-why">快语速、真实美式英语、商业/科技词汇。语速快是挑战，但是极好的听力训练素材。</div>
+      </div>
+    </div>
+
+    <div class="comprehension-q">
+      <h4>🤔 理解练习 · Comprehension Check</h4>
+      <p style="font-size:0.85rem;color:var(--gray);margin-bottom:12px;">看完推荐内容后完成这些中级理解练习：</p>
+      <div class="q-item">1. Summarize the main argument in 2-3 sentences. (用2-3句英语概括主要观点)</div>
+      <input type="text" class="q-input" placeholder="The main idea is that... Furthermore, the author argues...">
+      <div class="q-item" style="margin-top:8px;">2. What evidence or examples were used to support the argument? (作者用了什么证据或例子？)</div>
+      <input type="text" class="q-input" placeholder="To support this, the author mentioned..." style="margin-top:6px;">
+      <div class="q-item" style="margin-top:8px;">3. Do you agree or disagree? Give one reason using today's vocabulary. (你同意还是不同意？用今天的词汇给出一个理由)</div>
+      <input type="text" class="q-input" placeholder="From my perspective, I would argue that... because it is significant that..." style="margin-top:6px;">
+      <div class="q-item" style="margin-top:8px;">4. What counterargument could someone make? (别人可能提出什么反驳？)</div>
+      <input type="text" class="q-input" placeholder="While I agree to a certain extent, one could argue that..." style="margin-top:6px;">
+      <button class="btn-primary" style="margin-top:12px;" onclick="submitComprehension()">提交答案 Submit ✓</button>
+    </div>
+  </div>
+
+  <!-- ==================== PANEL 6: ERROR LOG ==================== -->
+  <div class="panel" id="panel-errors">
+    <div class="section-title">📝 错误记录 · Error Log</div>
+    <div class="section-sub">记录你的错误，每周评估进步！越记越少才是进步！</div>
+
+    <div class="week-stats">
+      <div class="stat-card">
+        <div class="stat-num" id="total-errors">3</div>
+        <div class="stat-label">本周错误数</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" style="color:var(--green);" id="fixed-errors">0</div>
+        <div class="stat-label">已纠正</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" style="color:var(--accent);" id="progress-score">100%</div>
+        <div class="stat-label">本周进步</div>
+      </div>
+    </div>
+
+    <div id="error-list">
+      <div class="error-item">
+        <span class="error-count">3次</span>
+        <div class="error-wrong">I am go to school.</div>
+        <div class="error-right">✅ I am going to school. / I go to school.</div>
+        <div class="error-explain">📖 "am go" 错误。进行时用 "am going"，习惯性动作用 "go"（无 am）。</div>
+      </div>
+      <div class="error-item">
+        <span class="error-count">2次</span>
+        <div class="error-wrong">She don't like coffee.</div>
+        <div class="error-right">✅ She doesn't like coffee.</div>
+        <div class="error-explain">📖 He/She/It 否定句用 "doesn't"（不是 "don't"）。</div>
+      </div>
+      <div class="error-item">
+        <span class="error-count">1次</span>
+        <div class="error-wrong">I have 20 years old.</div>
+        <div class="error-right">✅ I am 20 years old.</div>
+        <div class="error-explain">📖 英语中说年龄用 "be"（am/is/are），不用 "have"。</div>
+      </div>
+    </div>
+
+    <div class="add-error-form">
+      <h4>➕ 记录新错误</h4>
+      <div class="form-row">
+        <input type="text" class="form-input" id="error-wrong" placeholder="❌ 我说的错误英语...">
+      </div>
+      <div class="form-row">
+        <input type="text" class="form-input" id="error-right" placeholder="✅ 正确的说法...">
+        <button class="add-btn" onclick="addError()">记录</button>
+      </div>
+    </div>
+
+    <div class="tip-box" style="margin-top:16px;">
+      <strong>📊 每周评估：</strong> 如果某个错误出现超过3次，今天就把它专门练习10遍！犯错 = 学习的机会！
+    </div>
+  </div>
+
+  <!-- ==================== PANEL 7: ACCENT ==================== -->
+  <div class="panel" id="panel-accent">
+    <div class="section-title">🎙️ 口音练习 · Accent Training</div>
+    <div class="section-sub">10个日常英语短语 · 跟读并给自己评分</div>
+
+    <div class="accent-intro">
+      <p>📌 <strong>练习方法：</strong> 先点 "🔊 听" 按钮（浏览器朗读），专心听发音 → 然后自己大声跟读 → 给自己打星评分。每天重复！</p>
+    </div>
+
+    <div id="accent-list">
+      <!-- Generated by JS -->
+    </div>
+
+    <div class="tip-box" style="margin-top:10px;">
+      <strong>🌟 口音小贴士：</strong> 不要追求"完美口音"，清晰流利最重要！每天练习10分钟比一周练一次效果好10倍。
+    </div>
+  </div>
+
+  <!-- ==================== PANEL 8: 30-DAY PLAN ==================== -->
+  <div class="panel" id="panel-plan">
+    <div class="section-title">🗓️ 30天升级计划 · Level-Up Challenge</div>
+    <div class="section-sub">从初级到中级 · 每天20分钟 · 坚持就是胜利！</div>
+
+    <div class="plan-overview">
+      <h3>🎯 目标：30天从中级(B1) → 进阶(B2)</h3>
+      <p>每天20分钟，系统提升。第1-7天攻克逻辑表达，第8-21天扩展话题词汇，第22-30天雅思/托福口语写作冲刺。完成后你将能流畅表达复杂观点！</p>
+    </div>
+
+    <div id="plan-weeks"><!-- Generated by JS --></div>
+
+    <div class="tip-box">
+      <strong>💪 成功秘诀：</strong> 连续30天，每天至少完成一个今日课程。跳过一天没关系，但不要跳过两天。进步是每天积累的！
+    </div>
+  </div>
+
+  <!-- ==================== PROFILE / LEVEL MODAL ==================== -->
+  <div class="modal-overlay hidden" id="modal-overlay">
+    <div class="modal-card" id="modal-content">
+      <!-- Filled dynamically by JS -->
+    </div>
+  </div>
+
+</div><!-- end app-container -->
+
+<script>
+// ===================== TIMER =====================
+let timerInterval = null;
+let timerSeconds = 1200;
+let timerRunning = false;
+
+function startTimer() {
+  if (timerRunning) return;
+  timerRunning = true;
+  timerInterval = setInterval(() => {
+    if (timerSeconds <= 0) { clearInterval(timerInterval); timerRunning = false; return; }
+    timerSeconds--;
+    updateTimerDisplay();
+  }, 1000);
+}
+
+function pauseTimer() {
+  clearInterval(timerInterval);
+  timerRunning = false;
+}
+
+function resetTimer() {
+  clearInterval(timerInterval);
+  timerRunning = false;
+  timerSeconds = 1200;
+  updateTimerDisplay();
+}
+
+function updateTimerDisplay() {
+  const m = Math.floor(timerSeconds / 60).toString().padStart(2, '0');
+  const s = (timerSeconds % 60).toString().padStart(2, '0');
+  document.getElementById('timer-display').textContent = m + ':' + s;
+}
+
+// ===================== LESSON SEGMENTS =====================
+const segments = {
+  vocab: `
+    <h3>📖 词汇 Vocabulary — 今日10个B1-B2核心词</h3>
+    <p style="color:var(--gray);font-size:0.85rem;margin-bottom:12px;">点击单词听读音 · 这些词在雅思/托福/日常表达中高频出现</p>
+    <div class="vocab-grid" id="vocab-grid"></div>
+  `,
+  listen: `
+    <h3>🎧 听力进阶 — Shadowing 跟读训练法</h3>
+    <div style="display:grid;gap:12px;margin-top:8px;">
+      <div style="background:white;border-radius:10px;padding:14px;border-left:4px solid var(--green);">
+        <strong>🎯 今日训练：Shadowing（影子跟读）</strong>
+        <p style="margin-top:6px;font-size:0.88rem;color:var(--gray);line-height:1.8;">1. 找一段 TED-Ed 或 BBC News 视频（2-3分钟）<br>2. 第一遍：只听，不看字幕，抓住大意<br>3. 第二遍：开字幕，逐句暂停，立即跟读（不是看完再读）<br>4. 第三遍：关字幕，尝试完整跟上节奏<br>5. 录下自己的声音，对比原音</p>
+      </div>
+      <div style="background:white;border-radius:10px;padding:14px;border-left:4px solid var(--primary);">
+        <strong>🔊 适合现在水平的资源：</strong>
+        <p style="margin-top:6px;font-size:0.88rem;color:var(--gray);line-height:1.6;">• TED-Ed（有字幕，话题有趣，语速适中）<br>• BBC Learning English — "6 Minute English"<br>• VOA Learning English（慢速版，清晰标准）<br>• Podcast: "English with Lucy" / "All Ears English"</p>
+      </div>
+      <div style="background:white;border-radius:10px;padding:14px;border-left:4px solid var(--accent);">
+        <strong>💡 中级听力难点：弱读 & 缩读</strong>
+        <p style="margin-top:6px;font-size:0.88rem;color:var(--gray);line-height:1.6;">"should have" → 快速说成 "shoulda"<br>"could have" → "coulda"<br>"would have" → "woulda"<br>"I don't know" → "I dunno"<br>"Let me" → "Lemme"<br>这些不是口音问题，是正常的语流现象！</p>
+      </div>
+    </div>
+  `,
+  'grammar-seg': `
+    <h3>📐 今日语法：虚拟语气 & 条件句（中级核心！）</h3>
+    <div style="display:grid;gap:10px;margin-top:10px;">
+      <div style="background:white;border-radius:8px;padding:14px;border-left:4px solid var(--primary);">
+        <strong>📌 第二条件句（与现实相反的假设）</strong>
+        <div class="grammar-formula">If + 过去式, would + 动词原形</div>
+        <div style="font-size:0.88rem;margin-top:6px;line-height:1.8;">
+          <span style="color:var(--primary);font-weight:600;">If I had more time, I would travel the world.</span><br>
+          <span style="color:var(--gray);">如果我有更多时间（现实是没有），我就会环游世界。</span><br><br>
+          <span style="color:var(--primary);font-weight:600;">If she were here, she would know what to do.</span><br>
+          <span style="color:var(--gray);">如果她在这里（其实不在），她会知道怎么做。</span>
+        </div>
+        <div style="background:var(--red-light);border-radius:6px;padding:8px;margin-top:8px;font-size:0.82rem;">
+          ⚠️ 注意：虚拟语气里 I/he/she/it 后面用 <strong>were</strong>（不是 was）<br>
+          ✅ "If I <strong>were</strong> you..." ❌ "If I <strong>was</strong> you..."
+        </div>
+      </div>
+      <div style="background:white;border-radius:8px;padding:14px;border-left:4px solid var(--green);">
+        <strong>📌 第三条件句（对过去的假设）</strong>
+        <div class="grammar-formula">If + had + 过去分词, would have + 过去分词</div>
+        <div style="font-size:0.88rem;margin-top:6px;line-height:1.8;">
+          <span style="color:var(--green);font-weight:600;">If I had studied harder, I would have passed the exam.</span><br>
+          <span style="color:var(--gray);">如果我当时更努力学习（没有），我就考过了（没考过）。</span>
+        </div>
+      </div>
+      <div style="background:white;border-radius:8px;padding:14px;border-left:4px solid var(--accent);">
+        <strong>📌 被动语态 Passive Voice（升级必学）</strong>
+        <div class="grammar-formula">主语 + be动词 + 过去分词 (+ by ...)</div>
+        <div style="font-size:0.88rem;margin-top:6px;line-height:1.8;">
+          <span style="color:var(--accent);font-weight:600;">主动："They built this bridge in 1990."</span><br>
+          <span style="color:var(--accent);font-weight:600;">被动："This bridge was built in 1990."</span><br>
+          <span style="color:var(--gray);">这座桥建于1990年。（焦点在桥，不在建造者）</span>
+        </div>
+      </div>
+    </div>
+    <div class="tip-box" style="margin-top:12px;">💡 这三个语法点是B1→B2的核心门槛，雅思写作和口语考试必考！掌握了它们你的英语就真正"上台阶"了。</div>
+  `,
+  speak: `
+    <h3>🗣️ 口语进阶 — 表达观点 & 逻辑论证</h3>
+    <p style="font-size:0.85rem;color:var(--gray);margin-bottom:12px;">这些是地道英语表达意见的句型，比"I think"高级得多！</p>
+    <div class="phrase-list">
+      <div class="phrase-item">
+        <div><div class="phrase-text">In my opinion, this approach has significant drawbacks.</div><div class="phrase-cn">依我看，这个方法有明显的缺陷。</div></div>
+        <button class="speak-btn" onclick="speakText('In my opinion, this approach has significant drawbacks.')">🔊 听</button>
+      </div>
+      <div class="phrase-item">
+        <div><div class="phrase-text">What strikes me most is the lack of evidence.</div><div class="phrase-cn">最让我注意的是缺乏证据。</div></div>
+        <button class="speak-btn" onclick="speakText('What strikes me most is the lack of evidence.')">🔊 听</button>
+      </div>
+      <div class="phrase-item">
+        <div><div class="phrase-text">I can see where you are coming from, however...</div><div class="phrase-cn">我理解你的出发点，不过……（礼貌反驳）</div></div>
+        <button class="speak-btn" onclick="speakText('I can see where you are coming from, however...')">🔊 听</button>
+      </div>
+      <div class="phrase-item">
+        <div><div class="phrase-text">It is worth pointing out that the situation is more complex than it seems.</div><div class="phrase-cn">值得指出的是，情况比看起来更复杂。</div></div>
+        <button class="speak-btn" onclick="speakText('It is worth pointing out that the situation is more complex than it seems.')">🔊 听</button>
+      </div>
+      <div class="phrase-item">
+        <div><div class="phrase-text">To put it another way, we need to reconsider our priorities.</div><div class="phrase-cn">换句话说，我们需要重新考虑我们的优先事项。</div></div>
+        <button class="speak-btn" onclick="speakText('To put it another way, we need to reconsider our priorities.')">🔊 听</button>
+      </div>
+    </div>
+    <div class="tip-box">💡 这些句型在雅思口语 Band 6.5+ 和日常英语辩论中极为常见。试着用今天的词汇造一个新句子！</div>
+  `,
+  practice: `
+    <h3>✍️ 综合练习 — 翻译 & 改错</h3>
+    <p style="font-size:0.85rem;color:var(--gray);margin-bottom:14px;">完成以下练习，检验今天的学习成果</p>
+    <div style="display:grid;gap:12px;">
+      <div style="background:white;border-radius:10px;padding:14px;border:1.5px solid #e5e7eb;">
+        <label style="font-weight:600;font-size:0.9rem;display:block;margin-bottom:8px;">1. 翻译（用今天的词汇）：如果我当时更仔细，就不会犯这个错误。</label>
+        <input type="text" placeholder="If I had been more careful, I would have..." style="border:1.5px solid var(--primary);border-radius:8px;padding:10px;font-size:0.9rem;outline:none;width:100%;">
+      </div>
+      <div style="background:white;border-radius:10px;padding:14px;border:1.5px solid #e5e7eb;">
+        <label style="font-weight:600;font-size:0.9rem;display:block;margin-bottom:8px;">2. 改错：找出这句话的错误 → "If I was rich, I will buy a house."</label>
+        <input type="text" placeholder="正确写法：If I were rich, I would..." style="border:1.5px solid var(--primary);border-radius:8px;padding:10px;font-size:0.9rem;outline:none;width:100%;">
+      </div>
+      <div style="background:white;border-radius:10px;padding:14px;border:1.5px solid #e5e7eb;">
+        <label style="font-weight:600;font-size:0.9rem;display:block;margin-bottom:8px;">3. 造句：用 "It is worth pointing out that..." 表达一个你的观点</label>
+        <input type="text" placeholder="It is worth pointing out that..." style="border:1.5px solid var(--primary);border-radius:8px;padding:10px;font-size:0.9rem;outline:none;width:100%;">
+      </div>
+      <button class="btn-primary" style="margin-top:4px;" onclick="completePractice()">✅ 完成练习！Mark as Done</button>
+    </div>
+  `
+};
+
+const completedSegments = {};
+
+function loadSegment(name) {
+  document.getElementById('lesson-content').innerHTML = segments[name];
+  if (name === 'vocab') renderVocab();
+  if (!completedSegments[name]) {
+    completedSegments[name] = true;
+    const map = { vocab: 'check-vocab', listen: 'check-listen', 'grammar-seg': 'check-grammar', speak: 'check-speak', practice: 'check-practice' };
+    if (map[name]) document.getElementById(map[name]).textContent = '✅';
+  }
+}
+
+// ===================== LEVEL CONFIG =====================
+// Internal keys use CEFR codes; labels show Chinese education system equivalents
+const LEVEL_INFO = {
+  'A2':  {
+    label: '🌱 初级',
+    sublabel: 'Elementary · 义务教育基础',
+    color: '#10b981', bg: '#d1fae5',
+    desc: '词汇约800-1200个 · 能描述日常生活 · 相当于初中毕业水平',
+    badge: '初级',
+    chat: 'Hello! Let us practice simple everyday English together. I will help you express basic ideas clearly and confidently. Today\'s topic: Tell me about your typical daily routine and what you like to do on weekends.'
+  },
+  'B1':  {
+    label: '📗 高中',
+    sublabel: 'High School · 全国高考水平',
+    color: '#3b82f6', bg: '#dbeafe',
+    desc: '词汇约1500-2500个 · 能表达个人观点 · 相当于高中毕业/高考英语',
+    badge: '高中',
+    chat: 'Great work reaching high school level! Let us discuss topics with more detail and reasoning. Today\'s topic: What are the advantages and disadvantages of living in a big city compared to the countryside? Give me your opinion with reasons.'
+  },
+  'B1+': {
+    label: '🎓 四级',
+    sublabel: 'CET-4 · 大学英语四级',
+    color: '#6366f1', bg: '#ede9fe',
+    desc: '词汇约3000-4000个 · 能组织段落论述 · 大学英语四级水平',
+    badge: '四级',
+    chat: 'Welcome to CET-4 level! I will push your English to new heights. Today\'s topic: Do you think social media has done more harm than good to society? Use phrases like "From my perspective...", "On the contrary..." and "To a certain extent..."'
+  },
+  'B2':  {
+    label: '🏅 六级',
+    sublabel: 'CET-6 · 大学英语六级',
+    color: '#8b5cf6', bg: '#ede9fe',
+    desc: '词汇约5000-6000个 · 能流利讨论复杂话题 · 大学英语六级水平',
+    badge: '六级',
+    chat: 'You are at CET-6 level — excellent! Let us explore sophisticated ideas. Today\'s topic: To what extent does rapid technological development threaten human connection and social cohesion? Use advanced discourse markers and nuanced academic vocabulary.'
+  },
+  'B2+': {
+    label: '✈️ 雅思',
+    sublabel: 'IELTS 6.5-7.5 · 学术英语',
+    color: '#ec4899', bg: '#fce7f3',
+    desc: '词汇约7000-8000个 · 学术与职场英语 · 雅思6.5-7.5分水平',
+    badge: '雅思',
+    chat: 'IELTS-level challenge! Today\'s task: Critically evaluate the assertion that economic growth and environmental sustainability are fundamentally irreconcilable goals. Demonstrate sophisticated argumentation, precise academic vocabulary, and nuanced reasoning.'
+  },
+  'C1':  {
+    label: '🔥 托福/GRE',
+    sublabel: 'TOEFL/GRE · 接近母语水平',
+    color: '#f97316', bg: '#ffedd5',
+    desc: '词汇约10000个以上 · 接近母语流利度 · 托福/GRE/学术写作',
+    badge: 'C1',
+    chat: 'Near-native proficiency mode! Today: Construct a nuanced argument on whether AI-generated content fundamentally undermines human creativity and authenticity, or whether it represents the next paradigmatic evolution of artistic expression. Deploy sophisticated rhetorical strategies, epistemic modality, and lexical precision throughout.'
+  }
+};
+
+// ===================== VOCAB BANKS (60 words/level = 6 unique days; memory system extends to 30 days) =====================
+// Format: { word, pron, trans, example }   — NO apostrophes in strings!
+const vocabBanks = {
+
+'A2': [
+  { word: "fail", pron: "/feɪl/", trans: "失败", example: "He decided to fail the issue as quickly as possible." },
+  { word: "arrive", pron: "/əˈraɪv/", trans: "到达", example: "He decided to arrive the issue as quickly as possible." },
+  { word: "compare", pron: "/kəmˈper/", trans: "比较", example: "They managed to compare the problem with a creative solution." },
+  { word: "design", pron: "/dɪˈzaɪn/", trans: "设计", example: "It is wise to design carefully when facing this situation." },
+  { word: "discuss", pron: "", trans: "讨论", example: "She needs to discuss her plan before the meeting starts." },
+  { word: "check", pron: "/tʃek/", trans: "检查", example: "They managed to check the problem with a creative solution." },
+  { word: "laugh", pron: "/lɑ:f/", trans: "发笑", example: "He decided to laugh the issue as quickly as possible." },
+  { word: "guess", pron: "/ges/", trans: "推测", example: "He decided to guess the issue as quickly as possible." },
+  { word: "prove", pron: "/pru:v/", trans: "证明", example: "They managed to prove the problem with a creative solution." },
+  { word: "forget", pron: "/fəˈget/", trans: "忘记", example: "He decided to forget the issue as quickly as possible." },
+  { word: "claim", pron: "/kleɪm/", trans: "声称", example: "She needs to claim her plan before the meeting starts." },
+  { word: "remove", pron: "/rɪˈmu:v/", trans: "开除", example: "Learning to remove well is an important professional skill." },
+  { word: "enjoy", pron: "/ɪnˈdʒɔɪ/", trans: "享有", example: "It is wise to enjoy carefully when facing this situation." },
+  { word: "establish", pron: "/ɪˈstæblɪʃ/", trans: "建立", example: "She needs to establish her plan before the meeting starts." },
+  { word: "visit", pron: "/ˈvɪzɪt/", trans: "访问", example: "You should visit this task before the end of the day." },
+  { word: "avoid", pron: "/əˈvɔɪd/", trans: "避开", example: "It is wise to avoid carefully when facing this situation." },
+  { word: "imagine", pron: "/ɪˈmædʒɪn/", trans: "设想", example: "It is wise to imagine carefully when facing this situation." },
+  { word: "finish", pron: "/ˈfɪnɪʃ/", trans: "完成", example: "It is wise to finish carefully when facing this situation." },
+  { word: "respond", pron: "/rɪˈspɒnd/", trans: "回答", example: "She needs to respond her plan before the meeting starts." },
+  { word: "maintain", pron: "/meɪnˈteɪn/", trans: "保持", example: "He decided to maintain the issue as quickly as possible." },
+  { word: "charge", pron: "/tʃɑ:dʒ/", trans: "装载", example: "It is wise to charge carefully when facing this situation." },
+  { word: "reveal", pron: "/rɪˈvi:l/", trans: "显露", example: "They managed to reveal the problem with a creative solution." },
+  { word: "contain", pron: "/kənˈteɪn/", trans: "包含", example: "Learning to contain well is an important professional skill." },
+  { word: "apply", pron: "/əˈplaɪ/", trans: "应用", example: "He decided to apply the issue as quickly as possible." },
+  { word: "shake", pron: "/ʃeɪk/", trans: "动摇", example: "He decided to shake the issue as quickly as possible." },
+  { word: "manage", pron: "/ˈmænɪdʒ/", trans: "使用", example: "They managed to manage the problem with a creative solution." },
+  { word: "perform", pron: "/pəˈfɔ:m/", trans: "执行", example: "He decided to perform the issue as quickly as possible." },
+  { word: "discover", pron: "", trans: "发现", example: "It is wise to discover carefully when facing this situation." },
+  { word: "affect", pron: "/əˈfekt/", trans: "影响", example: "You should affect this task before the end of the day." },
+  { word: "mention", pron: "/ˈmenʃn/", trans: "提到", example: "They managed to mention the problem with a creative solution." },
+  { word: "trade", pron: "/treɪd/", trans: "贸易", example: "The trade of this project requires careful planning." },
+  { word: "election", pron: "/ɪˈlekʃn/", trans: "选举", example: "Understanding election is key to making better decisions." },
+  { word: "feeling", pron: "/ˈfi:lɪŋ/", trans: "感觉", example: "The team discussed the feeling of the new strategy." },
+  { word: "standard", pron: "/ˈstændəd/", trans: "标准", example: "He wrote a report about the standard in modern society." },
+  { word: "message", pron: "/ˈmesɪdʒ/", trans: "信息", example: "The message of this project requires careful planning." },
+  { word: "analysis", pron: "/əˈnæləsɪs/", trans: "分析", example: "Good analysis is essential for achieving long-term success." },
+  { word: "benefit", pron: "/ˈbenɪfɪt/", trans: "利益", example: "He wrote a report about the benefit in modern society." },
+  { word: "lawyer", pron: "", trans: "律师", example: "The team discussed the lawyer of the new strategy." },
+  { word: "section", pron: "/ˈsekʃn/", trans: "部分", example: "The section of this project requires careful planning." },
+  { word: "skill", pron: "/skɪl/", trans: "技能", example: "The skill of this project requires careful planning." },
+  { word: "professor", pron: "", trans: "教授", example: "Understanding professor is key to making better decisions." },
+  { word: "operation", pron: "/ˌɒpəˈreɪʃn/", trans: "操作", example: "She has developed a deep understanding of operation over time." },
+  { word: "crime", pron: "/kraɪm/", trans: "罪行", example: "Understanding crime is key to making better decisions." },
+  { word: "stage", pron: "/steɪdʒ/", trans: "阶段", example: "Understanding stage is key to making better decisions." },
+  { word: "authority", pron: "/ɔ:ˈθɒrəti/", trans: "权威", example: "She has developed a deep understanding of authority over time." },
+  { word: "knowledge", pron: "/ˈnɒlɪdʒ/", trans: "了解", example: "Understanding knowledge is key to making better decisions." },
+  { word: "station", pron: "/ˈsteɪʃn/", trans: "车站", example: "Good station is essential for achieving long-term success." },
+  { word: "blue", pron: "/blu:/", trans: "蓝色", example: "The team discussed the blue of the new strategy." },
+  { word: "strategy", pron: "/ˈstrætədʒi/", trans: "策略", example: "The team discussed the strategy of the new strategy." },
+  { word: "truth", pron: "/tru:θ/", trans: "真理", example: "Good truth is essential for achieving long-term success." },
+  { word: "song", pron: "/sɒŋ/", trans: "歌曲", example: "The team discussed the song of the new strategy." },
+  { word: "example", pron: "/ɪgˈzɑ:mpl/", trans: "例子", example: "The example of this project requires careful planning." },
+  { word: "environment", pron: "/ɪnˈvaɪrənmənt/", trans: "环境", example: "She has developed a deep understanding of environment over time." },
+  { word: "executive", pron: "/ɪgˈzekjətɪv/", trans: "总经理", example: "He wrote a report about the executive in modern society." },
+  { word: "rock", pron: "/rɒk/", trans: "岩石", example: "The rock of this project requires careful planning." },
+  { word: "manager", pron: "", trans: "经理", example: "He wrote a report about the manager in modern society." },
+  { word: "network", pron: "/ˈnetwɜ:k/", trans: "网络", example: "Good network is essential for achieving long-term success." },
+  { word: "science", pron: "/ˈsaɪəns/", trans: "科学", example: "She has developed a deep understanding of science over time." },
+  { word: "physical", pron: "/ˈfɪzɪkl/", trans: "自然的", example: "She gave a physical and well-prepared response to the question." },
+  { word: "general", pron: "/ˈdʒenrəl/", trans: "总的", example: "A general approach to learning leads to better outcomes." },
+  { word: "present", pron: "/ˈpreznt/", trans: "现在", example: "A present approach to learning leads to better outcomes." },
+  { word: "environmental", pron: "/ɪnˌvaɪrənˈmentl/", trans: "环境的", example: "It is environmental to review your work before submitting it." },
+  { word: "financial", pron: "/faɪˈnænʃl/", trans: "财政的", example: "It is financial to review your work before submitting it." },
+  { word: "democratic", pron: "/ˌdeməˈkrætɪk/", trans: "民主的", example: "She gave a democratic and well-prepared response to the question." },
+  { word: "dark", pron: "/dɑ:k/", trans: "黑暗", example: "His dark attitude helped the whole team stay motivated." },
+  { word: "various", pron: "/ˈveəriəs/", trans: "许多的", example: "The results were surprisingly various given the circumstances." },
+  { word: "entire", pron: "/ɛnˈtaɪr/", trans: "囫囵", example: "The results were surprisingly entire given the circumstances." },
+  { word: "legal", pron: "/ˈli:gl/", trans: "法律的", example: "She gave a legal and well-prepared response to the question." },
+  { word: "religious", pron: "/rɪˈlɪdʒəs/", trans: "修士", example: "His religious attitude helped the whole team stay motivated." },
+  { word: "cold", pron: "/kəʊld/", trans: "寒冷", example: "The situation became quite cold as the deadline approached." },
+  { word: "final", pron: "/ˈfaɪnl/", trans: "结局", example: "The results were surprisingly final given the circumstances." },
+  { word: "main", pron: "/meɪn/", trans: "重点", example: "She gave a main and well-prepared response to the question." },
+  { word: "green", pron: "/gri:n/", trans: "植物", example: "His green attitude helped the whole team stay motivated." },
+  { word: "nice", pron: "/naɪs/", trans: "美好的", example: "His nice attitude helped the whole team stay motivated." },
+  { word: "firm", pron: "/fɜ:m/", trans: "商号", example: "She gave a firm and well-prepared response to the question." },
+  { word: "outside", pron: "/ˌaʊtˈsaɪd/", trans: "露天", example: "He outside chose the most efficient path to solve the problem." },
+  { word: "forward", pron: "/ˈfɔ:wəd/", trans: "向前", example: "They forward achieved their goal through consistent hard work." },
+  { word: "clearly", pron: "/ˈklɪəli/", trans: "明亮地", example: "She clearly realized that preparation was the key to success." },
+  { word: "indeed", pron: "/ɪnˈdi:d/", trans: "的确", example: "He spoke indeed and clearly in front of the audience." },
+  { word: "rather", pron: "/ˈræðər/", trans: "稍微", example: "The team rather adapted their strategy to meet new demands." },
+],
+
+'B1': [
+  { word: "abandon", pron: "/əˈbændən/", trans: "放弃", example: "It is wise to abandon carefully when facing this situation." },
+  { word: "transform", pron: "/trænsˈfɔ:m/", trans: "改变", example: "It is wise to transform carefully when facing this situation." },
+  { word: "bother", pron: "", trans: "烦扰", example: "She needs to bother her plan before the meeting starts." },
+  { word: "consist", pron: "/kənˈsɪst/", trans: "在于", example: "He decided to consist the issue as quickly as possible." },
+  { word: "enable", pron: "/ɪˈneɪbl/", trans: "使能够", example: "Learning to enable well is an important professional skill." },
+  { word: "bend", pron: "/bend/", trans: "弯曲", example: "She needs to bend her plan before the meeting starts." },
+  { word: "shall", pron: "/ʃəl/", trans: "将要", example: "He decided to shall the issue as quickly as possible." },
+  { word: "preserve", pron: "/prɪˈzɜ:v/", trans: "保护", example: "Learning to preserve well is an important professional skill." },
+  { word: "arrange", pron: "/əˈreɪndʒ/", trans: "整理", example: "You should arrange this task before the end of the day." },
+  { word: "deserve", pron: "/dɪˈzɜ:v/", trans: "应受", example: "He decided to deserve the issue as quickly as possible." },
+  { word: "pose", pron: "/pəʊz/", trans: "招摇", example: "It is wise to pose carefully when facing this situation." },
+  { word: "resolve", pron: "/rɪˈzɒlv/", trans: "决定", example: "You should resolve this task before the end of the day." },
+  { word: "quote", pron: "/kwəʊt/", trans: "引述", example: "She needs to quote her plan before the meeting starts." },
+  { word: "urge", pron: "/ɜ:dʒ/", trans: "催促", example: "You should urge this task before the end of the day." },
+  { word: "breathe", pron: "/bri:ð/", trans: "呼吸", example: "You should breathe this task before the end of the day." },
+  { word: "elect", pron: "/ɪˈlekt/", trans: "选举", example: "It is wise to elect carefully when facing this situation." },
+  { word: "discipline", pron: "/ˈdɪsəplɪn/", trans: "训练", example: "They managed to discipline the problem with a creative solution." },
+  { word: "implement", pron: "/ˈɪmplɪment/", trans: "实施", example: "She needs to implement her plan before the meeting starts." },
+  { word: "advance", pron: "/ədˈvɑ:ns/", trans: "前进", example: "It is wise to advance carefully when facing this situation." },
+  { word: "inspire", pron: "/ɪnˈspaɪr/", trans: "鼓舞", example: "Learning to inspire well is an important professional skill." },
+  { word: "adjust", pron: "", trans: "适应", example: "You should adjust this task before the end of the day." },
+  { word: "retire", pron: "/rɪˈtaɪr/", trans: "退休", example: "Learning to retire well is an important professional skill." },
+  { word: "kiss", pron: "/kɪs/", trans: "接吻", example: "They managed to kiss the problem with a creative solution." },
+  { word: "dominate", pron: "/ˈdɒmɪneɪt/", trans: "支配", example: "She needs to dominate her plan before the meeting starts." },
+  { word: "transfer", pron: "", trans: "转让", example: "It is wise to transfer carefully when facing this situation." },
+  { word: "analyze", pron: "/ˈænəˌlaɪz/", trans: "分解", example: "He decided to analyze the issue as quickly as possible." },
+  { word: "attach", pron: "/əˈtætʃ/", trans: "贴上", example: "You should attach this task before the end of the day." },
+  { word: "enhance", pron: "/ɪnˈhɑ:ns/", trans: "提高", example: "He decided to enhance the issue as quickly as possible." },
+  { word: "impose", pron: "/ɪmˈpəʊz/", trans: "强加", example: "They managed to impose the problem with a creative solution." },
+  { word: "evaluate", pron: "/ɪˈvæljueɪt/", trans: "评价", example: "He decided to evaluate the issue as quickly as possible." },
+  { word: "opponent", pron: "/əˈpəʊnənt/", trans: "对手", example: "Good opponent is essential for achieving long-term success." },
+  { word: "lake", pron: "/leɪk/", trans: "色淀", example: "Good lake is essential for achieving long-term success." },
+  { word: "tension", pron: "/ˈtenʃn/", trans: "紧张", example: "The tension of this project requires careful planning." },
+  { word: "alcohol", pron: "/ˈælkəhɒl/", trans: "乙醇", example: "The team discussed the alcohol of the new strategy." },
+  { word: "saving", pron: "/ˈseɪvɪŋ/", trans: "节约", example: "Understanding saving is key to making better decisions." },
+  { word: "desert", pron: "/ˈdezət/", trans: "沙漠", example: "The team discussed the desert of the new strategy." },
+  { word: "error", pron: "", trans: "错误", example: "The error of this project requires careful planning." },
+  { word: "arab", pron: "/ˈærəb/", trans: "阿拉伯人", example: "The arab of this project requires careful planning." },
+  { word: "sand", pron: "/sænd/", trans: "沙滩", example: "She has developed a deep understanding of sand over time." },
+  { word: "print", pron: "/prɪnt/", trans: "照片", example: "The team discussed the print of the new strategy." },
+  { word: "passage", pron: "/ˈpæsɪdʒ/", trans: "一段", example: "The passage of this project requires careful planning." },
+  { word: "transition", pron: "/trænˈzɪʃn/", trans: "过渡", example: "He wrote a report about the transition in modern society." },
+  { word: "existence", pron: "/ɪgˈzɪstəns/", trans: "存在", example: "He wrote a report about the existence in modern society." },
+  { word: "album", pron: "/ˈælbəm/", trans: "相册", example: "The team discussed the album of the new strategy." },
+  { word: "participation", pron: "/pɑ:ˌtɪsɪˈpeɪʃn/", trans: "参加", example: "He wrote a report about the participation in modern society." },
+  { word: "atmosphere", pron: "/ˈætməsfɪr/", trans: "大气", example: "The atmosphere of this project requires careful planning." },
+  { word: "reply", pron: "/rɪˈplaɪ/", trans: "回答", example: "She has developed a deep understanding of reply over time." },
+  { word: "cycle", pron: "/ˈsaɪkl/", trans: "循环", example: "He wrote a report about the cycle in modern society." },
+  { word: "lock", pron: "/lɒk/", trans: "水闸", example: "She has developed a deep understanding of lock over time." },
+  { word: "resistance", pron: "/rɪˈzɪstəns/", trans: "抵抗", example: "The resistance of this project requires careful planning." },
+  { word: "discovery", pron: "", trans: "发现", example: "The team discussed the discovery of the new strategy." },
+  { word: "exposure", pron: "", trans: "暴露", example: "She has developed a deep understanding of exposure over time." },
+  { word: "stream", pron: "/stri:m/", trans: "河流", example: "The stream of this project requires careful planning." },
+  { word: "sale", pron: "/seɪl/", trans: "出卖", example: "The team discussed the sale of the new strategy." },
+  { word: "coalition", pron: "/ˌkəʊəˈlɪʃn/", trans: "联合", example: "The team discussed the coalition of the new strategy." },
+  { word: "tale", pron: "/teɪl/", trans: "传说", example: "Understanding tale is key to making better decisions." },
+  { word: "knife", pron: "/naɪf/", trans: "匕首", example: "The team discussed the knife of the new strategy." },
+  { word: "phase", pron: "/feɪz/", trans: "周相", example: "He wrote a report about the phase in modern society." },
+  { word: "leading", pron: "/ˈli:dɪŋ/", trans: "行距", example: "The situation became quite leading as the deadline approached." },
+  { word: "double", pron: "", trans: "双的", example: "It is double to review your work before submitting it." },
+  { word: "spanish", pron: "/ˈspænɪʃ/", trans: "西班牙的", example: "His spanish attitude helped the whole team stay motivated." },
+  { word: "formal", pron: "/ˈfɔ:ml/", trans: "正规的", example: "It is formal to review your work before submitting it." },
+  { word: "joint", pron: "/dʒɔɪnt/", trans: "关节", example: "The results were surprisingly joint given the circumstances." },
+  { word: "opposite", pron: "/ˈɒpəzɪt/", trans: "对的", example: "The results were surprisingly opposite given the circumstances." },
+  { word: "consistent", pron: "/kənˈsɪstənt/", trans: "一致的", example: "The situation became quite consistent as the deadline approached." },
+  { word: "grand", pron: "/grænd/", trans: "宏大的", example: "She gave a grand and well-prepared response to the question." },
+  { word: "racial", pron: "/ˈreɪʃl/", trans: "种族的", example: "His racial attitude helped the whole team stay motivated." },
+  { word: "online", pron: "/ˌɒnˈlaɪn/", trans: "在线的", example: "The situation became quite online as the deadline approached." },
+  { word: "glad", pron: "/glæd/", trans: "高兴的", example: "His glad attitude helped the whole team stay motivated." },
+  { word: "ordinary", pron: "/ˈɔ:dnri/", trans: "普通的", example: "His ordinary attitude helped the whole team stay motivated." },
+  { word: "numerous", pron: "/ˈnju:mərəs/", trans: "很多的", example: "His numerous attitude helped the whole team stay motivated." },
+  { word: "practical", pron: "/ˈpræktɪkl/", trans: "实践的", example: "She gave a practical and well-prepared response to the question." },
+  { word: "amazing", pron: "/əˈmeɪzɪŋ/", trans: "吃惊", example: "It is amazing to review your work before submitting it." },
+  { word: "intense", pron: "/ɪnˈtens/", trans: "热情的", example: "The situation became quite intense as the deadline approached." },
+  { word: "visible", pron: "/ˈvɪzəbl/", trans: "明显的", example: "A visible approach to learning leads to better outcomes." },
+  { word: "rarely", pron: "/ˈreəli/", trans: "很少地", example: "She rarely realized that preparation was the key to success." },
+  { word: "elsewhere", pron: "/ˌelsˈwer/", trans: "在别处", example: "The team elsewhere adapted their strategy to meet new demands." },
+  { word: "moreover", pron: "/mɔ:rˈoʊvər/", trans: "再者", example: "The team moreover adapted their strategy to meet new demands." },
+  { word: "essentially", pron: "/ɪˈsenʃəli/", trans: "本来", example: "She essentially completed all her assignments before the deadline." },
+  { word: "previously", pron: "/ˈprivɪəslɪ/", trans: "事先", example: "He previously chose the most efficient path to solve the problem." },
+],
+
+'B1+': [
+  { word: "authorize", pron: "/ˈɔ:θəraɪz/", trans: "授权", example: "It is wise to authorize carefully when facing this situation." },
+  { word: "frown", pron: "/fraʊn/", trans: "皱眉", example: "It is wise to frown carefully when facing this situation." },
+  { word: "regain", pron: "/rɪˈgeɪn/", trans: "复得", example: "They managed to regain the problem with a creative solution." },
+  { word: "retreat", pron: "/rɪˈtri:t/", trans: "撤退", example: "She needs to retreat her plan before the meeting starts." },
+  { word: "overwhelm", pron: "/ˌəʊvəˈwelm/", trans: "淹没", example: "Learning to overwhelm well is an important professional skill." },
+  { word: "contemplate", pron: "/ˈkɒntəmpleɪt/", trans: "注视", example: "They managed to contemplate the problem with a creative solution." },
+  { word: "update", pron: "", trans: "更新", example: "It is wise to update carefully when facing this situation." },
+  { word: "speculate", pron: "/ˈspekjuleɪt/", trans: "思索", example: "Learning to speculate well is an important professional skill." },
+  { word: "preach", pron: "/pri:tʃ/", trans: "布道", example: "She needs to preach her plan before the meeting starts." },
+  { word: "provoke", pron: "/prəˈvəʊk/", trans: "激起", example: "She needs to provoke her plan before the meeting starts." },
+  { word: "mutter", pron: "", trans: "咕哝", example: "You should mutter this task before the end of the day." },
+  { word: "depart", pron: "/dɪˈpɑ:t/", trans: "离开", example: "They managed to depart the problem with a creative solution." },
+  { word: "soak", pron: "/səʊk/", trans: "浸泡", example: "They managed to soak the problem with a creative solution." },
+  { word: "transmit", pron: "/trænsˈmɪt/", trans: "传输", example: "He decided to transmit the issue as quickly as possible." },
+  { word: "coordinate", pron: "", trans: "整合", example: "Learning to coordinate well is an important professional skill." },
+  { word: "specify", pron: "/ˈspesɪfaɪ/", trans: "指定", example: "They managed to specify the problem with a creative solution." },
+  { word: "frustrate", pron: "", trans: "挫败", example: "He decided to frustrate the issue as quickly as possible." },
+  { word: "swell", pron: "/swel/", trans: "增强", example: "It is wise to swell carefully when facing this situation." },
+  { word: "soften", pron: "/ˈsɒfn/", trans: "温和", example: "She needs to soften her plan before the meeting starts." },
+  { word: "straighten", pron: "/ˈstreɪtn/", trans: "变直", example: "He decided to straighten the issue as quickly as possible." },
+  { word: "hazard", pron: "/ˈhæzəd/", trans: "冒险", example: "It is wise to hazard carefully when facing this situation." },
+  { word: "weave", pron: "/wi:v/", trans: "穿行", example: "She needs to weave her plan before the meeting starts." },
+  { word: "trim", pron: "/trɪm/", trans: "修剪", example: "They managed to trim the problem with a creative solution." },
+  { word: "accelerate", pron: "/əkˈseləreɪt/", trans: "加快", example: "Learning to accelerate well is an important professional skill." },
+  { word: "drown", pron: "/draʊn/", trans: "淹死", example: "Learning to drown well is an important professional skill." },
+  { word: "spit", pron: "/spɪt/", trans: "吐出", example: "You should spit this task before the end of the day." },
+  { word: "kneel", pron: "/ni:l/", trans: "下跪", example: "It is wise to kneel carefully when facing this situation." },
+  { word: "dictate", pron: "/dɪkˈteɪt/", trans: "口述", example: "She needs to dictate her plan before the meeting starts." },
+  { word: "bore", pron: "", trans: "钻孔", example: "You should bore this task before the end of the day." },
+  { word: "entertain", pron: "/ˌentəˈteɪn/", trans: "抱着", example: "She needs to entertain her plan before the meeting starts." },
+  { word: "fragment", pron: "/ˈfrægmənt/", trans: "碎片", example: "He wrote a report about the fragment in modern society." },
+  { word: "screw", pron: "/skru:/", trans: "扭曲", example: "The screw of this project requires careful planning." },
+  { word: "warmth", pron: "/wɔ:mθ/", trans: "温暖", example: "He wrote a report about the warmth in modern society." },
+  { word: "undergraduate", pron: "", trans: "大学生", example: "Good undergraduate is essential for achieving long-term success." },
+  { word: "headache", pron: "/ˈhedeɪk/", trans: "头痛", example: "The team discussed the headache of the new strategy." },
+  { word: "policeman", pron: "/pəˈli:smən/", trans: "警察", example: "He wrote a report about the policeman in modern society." },
+  { word: "projection", pron: "/prəˈdʒekʃn/", trans: "预测", example: "Good projection is essential for achieving long-term success." },
+  { word: "graduation", pron: "/ˌgrædʒuˈeɪʃn/", trans: "毕业", example: "She has developed a deep understanding of graduation over time." },
+  { word: "drill", pron: "/drɪl/", trans: "操练", example: "The drill of this project requires careful planning." },
+  { word: "mansion", pron: "/ˈmænʃn/", trans: "大厦", example: "The team discussed the mansion of the new strategy." },
+  { word: "grape", pron: "/greɪp/", trans: "葡萄", example: "The grape of this project requires careful planning." },
+  { word: "cottage", pron: "/ˈkɒtɪdʒ/", trans: "小屋", example: "He wrote a report about the cottage in modern society." },
+  { word: "driveway", pron: "/ˈdraɪvweɪ/", trans: "马路", example: "Good driveway is essential for achieving long-term success." },
+  { word: "charm", pron: "/tʃɑ:m/", trans: "魔力", example: "The charm of this project requires careful planning." },
+  { word: "sexuality", pron: "/ˌsekʃuˈæləti/", trans: "性别", example: "He wrote a report about the sexuality in modern society." },
+  { word: "clay", pron: "/kleɪ/", trans: "黏土", example: "Understanding clay is key to making better decisions." },
+  { word: "balloon", pron: "/bəˈlu:n/", trans: "气球", example: "The team discussed the balloon of the new strategy." },
+  { word: "invention", pron: "/ɪnˈvenʃn/", trans: "发明", example: "He wrote a report about the invention in modern society." },
+  { word: "fare", pron: "/fer/", trans: "票价", example: "Understanding fare is key to making better decisions." },
+  { word: "homework", pron: "/ˈhəʊmwɜ:k/", trans: "功课", example: "The homework of this project requires careful planning." },
+  { word: "disc", pron: "/dɪsk/", trans: "圆盘", example: "The team discussed the disc of the new strategy." },
+  { word: "sofa", pron: "/ˈsəʊfə/", trans: "沙发", example: "The sofa of this project requires careful planning." },
+  { word: "availability", pron: "/əˌveləˈbɪlətɪ/", trans: "有效", example: "He wrote a report about the availability in modern society." },
+  { word: "radar", pron: "/ˈredɑr/", trans: "雷达", example: "The team discussed the radar of the new strategy." },
+  { word: "sweater", pron: "", trans: "毛衣", example: "The team discussed the sweater of the new strategy." },
+  { word: "rehabilitation", pron: "/ˌrihəˌbɪləˈteʃən/", trans: "修复", example: "She has developed a deep understanding of rehabilitation over time." },
+  { word: "rubber", pron: "", trans: "橡胶", example: "The rubber of this project requires careful planning." },
+  { word: "molecule", pron: "/ˈmɒlɪkju:l/", trans: "分子", example: "Good molecule is essential for achieving long-term success." },
+  { word: "suitable", pron: "/ˈsu:təbl/", trans: "合适的", example: "It is suitable to review your work before submitting it." },
+  { word: "cruel", pron: "/kru:əl/", trans: "残酷的", example: "She gave a cruel and well-prepared response to the question." },
+  { word: "loyal", pron: "/ˈlɔɪəl/", trans: "忠诚的", example: "His loyal attitude helped the whole team stay motivated." },
+  { word: "favorable", pron: "", trans: "赞同的", example: "She gave a favorable and well-prepared response to the question." },
+  { word: "integrated", pron: "/ˈɪntɪgreɪtɪd/", trans: "完整的", example: "A integrated approach to learning leads to better outcomes." },
+  { word: "blond", pron: "/blɒnd/", trans: "金色的", example: "It is blond to review your work before submitting it." },
+  { word: "explicit", pron: "/ɪkˈsplɪsɪt/", trans: "明确的", example: "She gave a explicit and well-prepared response to the question." },
+  { word: "disturbing", pron: "/dɪˈstɜ:bɪŋ/", trans: "打扰", example: "A disturbing approach to learning leads to better outcomes." },
+  { word: "magnetic", pron: "/mægˈnetɪk/", trans: "磁性的", example: "The situation became quite magnetic as the deadline approached." },
+  { word: "devastating", pron: "/ˈdevəsteɪtɪŋ/", trans: "摧毁", example: "The situation became quite devastating as the deadline approached." },
+  { word: "neighboring", pron: "", trans: "邻近的", example: "The situation became quite neighboring as the deadline approached." },
+  { word: "consecutive", pron: "/kənˈsekjətɪv/", trans: "连续的", example: "His consecutive attitude helped the whole team stay motivated." },
+  { word: "brave", pron: "/breɪv/", trans: "不怕", example: "A brave approach to learning leads to better outcomes." },
+  { word: "articulate", pron: "/ɑ:ˈtɪkjuleɪt/", trans: "连接", example: "It is articulate to review your work before submitting it." },
+  { word: "dense", pron: "/dens/", trans: "密集的", example: "A dense approach to learning leads to better outcomes." },
+  { word: "sunny", pron: "", trans: "快活的", example: "The situation became quite sunny as the deadline approached." },
+  { word: "compelling", pron: "/kəmˈpelɪŋ/", trans: "引人入胜的", example: "A compelling approach to learning leads to better outcomes." },
+  { word: "freely", pron: "/ˈfri:li/", trans: "自由地", example: "They freely achieved their goal through consistent hard work." },
+  { word: "steadily", pron: "/ˈstɛdəlɪ/", trans: "稳定地", example: "She steadily completed all her assignments before the deadline." },
+  { word: "ironically", pron: "", trans: "嘲讽地", example: "He ironically chose the most efficient path to solve the problem." },
+  { word: "substantially", pron: "/səbˈstænʃəli/", trans: "本质上", example: "She substantially realized that preparation was the key to success." },
+  { word: "severely", pron: "/səˈvɪrlɪ/", trans: "严格地", example: "He spoke severely and clearly in front of the audience." },
+],
+
+'B2': [
+  { word: "dispense", pron: "/dɪˈspens/", trans: "分配", example: "She needs to dispense her plan before the meeting starts." },
+  { word: "socialize", pron: "/ˈsəʊʃəlaɪz/", trans: "交往", example: "She needs to socialize her plan before the meeting starts." },
+  { word: "grapple", pron: "/ˈgræpl/", trans: "抓住", example: "They managed to grapple the problem with a creative solution." },
+  { word: "heightened", pron: "", trans: "提高", example: "She needs to heightened her plan before the meeting starts." },
+  { word: "congratulate", pron: "/kənˈgrætʃuleɪt/", trans: "祝贺", example: "He decided to congratulate the issue as quickly as possible." },
+  { word: "mingle", pron: "/ˈmɪŋgl/", trans: "混合", example: "You should mingle this task before the end of the day." },
+  { word: "howl", pron: "/haʊl/", trans: "哀号", example: "It is wise to howl carefully when facing this situation." },
+  { word: "deceive", pron: "/dɪˈsi:v/", trans: "欺诈", example: "It is wise to deceive carefully when facing this situation." },
+  { word: "materialize", pron: "/məˈtɪəriəlaɪz/", trans: "实现", example: "He decided to materialize the issue as quickly as possible." },
+  { word: "churn", pron: "/tʃɜ:n/", trans: "搅拌", example: "He decided to churn the issue as quickly as possible." },
+  { word: "knit", pron: "/nɪt/", trans: "编织", example: "You should knit this task before the end of the day." },
+  { word: "degrade", pron: "/dɪˈgreɪd/", trans: "降低", example: "Learning to degrade well is an important professional skill." },
+  { word: "abide", pron: "/əˈbaɪd/", trans: "容忍", example: "She needs to abide her plan before the meeting starts." },
+  { word: "enclose", pron: "/ɪnˈkləʊz/", trans: "附入", example: "You should enclose this task before the end of the day." },
+  { word: "flare", pron: "/fler/", trans: "闪耀", example: "It is wise to flare carefully when facing this situation." },
+  { word: "darken", pron: "/ˈdɑ:kən/", trans: "变暗", example: "Learning to darken well is an important professional skill." },
+  { word: "rove", pron: "/rəʊv/", trans: "流浪", example: "You should rove this task before the end of the day." },
+  { word: "imprison", pron: "/ɪmˈprɪzn/", trans: "关押", example: "She needs to imprison her plan before the meeting starts." },
+  { word: "irritate", pron: "/ˈɪrɪteɪt/", trans: "刺激", example: "You should irritate this task before the end of the day." },
+  { word: "worsen", pron: "/ˈwɜ:sn/", trans: "恶化", example: "He decided to worsen the issue as quickly as possible." },
+  { word: "devour", pron: "/dɪˈvaʊr/", trans: "吞没", example: "He decided to devour the issue as quickly as possible." },
+  { word: "simplify", pron: "/ˈsɪmplɪfaɪ/", trans: "简化", example: "She needs to simplify her plan before the meeting starts." },
+  { word: "thicken", pron: "/ˈθɪkən/", trans: "变厚", example: "You should thicken this task before the end of the day." },
+  { word: "radiate", pron: "/ˈreɪdieɪt/", trans: "辐射", example: "She needs to radiate her plan before the meeting starts." },
+  { word: "boycott", pron: "/ˈbɔɪkɒt/", trans: "抵制", example: "Learning to boycott well is an important professional skill." },
+  { word: "skim", pron: "/skɪm/", trans: "略读", example: "Learning to skim well is an important professional skill." },
+  { word: "grate", pron: "/greɪt/", trans: "磨碎", example: "He decided to grate the issue as quickly as possible." },
+  { word: "reckon", pron: "/ˈrekən/", trans: "测算", example: "It is wise to reckon carefully when facing this situation." },
+  { word: "overhear", pron: "/ˌoʊvərˈhɪr/", trans: "偷听", example: "She needs to overhear her plan before the meeting starts." },
+  { word: "refrigerate", pron: "/rɪˈfrɪdʒəreɪt/", trans: "冷藏", example: "You should refrigerate this task before the end of the day." },
+  { word: "stint", pron: "/stɪnt/", trans: "定额", example: "The team discussed the stint of the new strategy." },
+  { word: "buffet", pron: "/ˈbʊfeɪ/", trans: "自助餐", example: "The team discussed the buffet of the new strategy." },
+  { word: "slaughter", pron: "", trans: "屠宰", example: "The team discussed the slaughter of the new strategy." },
+  { word: "retrospect", pron: "/ˈretrəspekt/", trans: "回顾", example: "The team discussed the retrospect of the new strategy." },
+  { word: "lily", pron: "/ˈlɪli/", trans: "莉莉", example: "Understanding lily is key to making better decisions." },
+  { word: "clubhouse", pron: "", trans: "俱乐部", example: "She has developed a deep understanding of clubhouse over time." },
+  { word: "stocking", pron: "/ˈstɒkɪŋ/", trans: "长袜", example: "The stocking of this project requires careful planning." },
+  { word: "citation", pron: "/saɪˈteɪʃn/", trans: "引用", example: "Good citation is essential for achieving long-term success." },
+  { word: "pony", pron: "/ˈpəʊni/", trans: "付清", example: "She has developed a deep understanding of pony over time." },
+  { word: "centerpiece", pron: "", trans: "中心装饰品", example: "He wrote a report about the centerpiece in modern society." },
+  { word: "trot", pron: "/trɒt/", trans: "小跑", example: "The team discussed the trot of the new strategy." },
+  { word: "hospitality", pron: "/ˌhɒspɪˈtæləti/", trans: "招待", example: "The team discussed the hospitality of the new strategy." },
+  { word: "grammar", pron: "", trans: "语法", example: "Good grammar is essential for achieving long-term success." },
+  { word: "eternity", pron: "/ɪˈtɜ:nəti/", trans: "永恒", example: "The team discussed the eternity of the new strategy." },
+  { word: "modernization", pron: "", trans: "现代化", example: "The modernization of this project requires careful planning." },
+  { word: "dude", pron: "/du:d/", trans: "家伙", example: "Good dude is essential for achieving long-term success." },
+  { word: "railway", pron: "/ˈreɪlweɪ/", trans: "铁路", example: "Understanding railway is key to making better decisions." },
+  { word: "compression", pron: "/kəmˈprɛʃən/", trans: "压缩", example: "The team discussed the compression of the new strategy." },
+  { word: "cricket", pron: "/ˈkrɪkɪt/", trans: "蟋蟀", example: "She has developed a deep understanding of cricket over time." },
+  { word: "synagogue", pron: "/ˈsɪnəgɒg/", trans: "犹太教堂", example: "The team discussed the synagogue of the new strategy." },
+  { word: "martyr", pron: "", trans: "烈士", example: "She has developed a deep understanding of martyr over time." },
+  { word: "ethanol", pron: "/ˈeθənɒl/", trans: "乙醇", example: "The ethanol of this project requires careful planning." },
+  { word: "humidity", pron: "/hju:ˈmɪdəti/", trans: "湿度", example: "The humidity of this project requires careful planning." },
+  { word: "farmhouse", pron: "/ˈfɑ:mhaʊs/", trans: "农舍", example: "The farmhouse of this project requires careful planning." },
+  { word: "relic", pron: "/ˈrelɪk/", trans: "遗物", example: "The team discussed the relic of the new strategy." },
+  { word: "hype", pron: "/haɪp/", trans: "大肆宣传", example: "Understanding hype is key to making better decisions." },
+  { word: "vodka", pron: "/ˈvɒdkə/", trans: "伏特加酒", example: "Good vodka is essential for achieving long-term success." },
+  { word: "programmer", pron: "", trans: "订计划者", example: "Good programmer is essential for achieving long-term success." },
+  { word: "lateral", pron: "/ˈlætərəl/", trans: "边音", example: "It is lateral to review your work before submitting it." },
+  { word: "floral", pron: "/ˈflɔ:rəl/", trans: "花的", example: "A floral approach to learning leads to better outcomes." },
+  { word: "damaging", pron: "/ˈdæmɪdʒɪŋ/", trans: "损害的", example: "A damaging approach to learning leads to better outcomes." },
+  { word: "recommended", pron: "", trans: "推荐", example: "A recommended approach to learning leads to better outcomes." },
+  { word: "imperative", pron: "/ɪmˈperətɪv/", trans: "命令", example: "A imperative approach to learning leads to better outcomes." },
+  { word: "peripheral", pron: "/pəˈrɪfərəl/", trans: "外围的", example: "The situation became quite peripheral as the deadline approached." },
+  { word: "respectful", pron: "/rɪˈspektfl/", trans: "恭敬的", example: "It is respectful to review your work before submitting it." },
+  { word: "indifferent", pron: "/ɪnˈdɪfrənt/", trans: "中立的", example: "His indifferent attitude helped the whole team stay motivated." },
+  { word: "impoverished", pron: "/ɪmˈpɒvərɪʃt/", trans: "穷困的", example: "A impoverished approach to learning leads to better outcomes." },
+  { word: "ominous", pron: "/ˈɒmɪnəs/", trans: "不祥的", example: "The results were surprisingly ominous given the circumstances." },
+  { word: "rotten", pron: "/ˈrɒtn/", trans: "非常", example: "A rotten approach to learning leads to better outcomes." },
+  { word: "structured", pron: "", trans: "安排", example: "A structured approach to learning leads to better outcomes." },
+  { word: "lightweight", pron: "/ˈlaɪtweɪt/", trans: "轻量的", example: "She gave a lightweight and well-prepared response to the question." },
+  { word: "acting", pron: "/ˈæktɪŋ/", trans: "表演", example: "She gave a acting and well-prepared response to the question." },
+  { word: "unfinished", pron: "", trans: "未做完的", example: "The results were surprisingly unfinished given the circumstances." },
+  { word: "commanding", pron: "/kəˈmɑ:ndɪŋ/", trans: "指挥", example: "The situation became quite commanding as the deadline approached." },
+  { word: "irregular", pron: "", trans: "不规则的", example: "The results were surprisingly irregular given the circumstances." },
+  { word: "indefinitely", pron: "/ɪnˈdefɪnətli/", trans: "无限期地", example: "The team indefinitely adapted their strategy to meet new demands." },
+  { word: "mildly", pron: "/ˈmaɪldli/", trans: "和善地", example: "He spoke mildly and clearly in front of the audience." },
+  { word: "momentarily", pron: "/ˈməʊməntrəli/", trans: "立刻", example: "She momentarily realized that preparation was the key to success." },
+  { word: "whereby", pron: "/weəˈbaɪ/", trans: "借以", example: "The team whereby adapted their strategy to meet new demands." },
+  { word: "bitterly", pron: "/ˈbɪtəli/", trans: "苦涩地", example: "He spoke bitterly and clearly in front of the audience." },
+],
+
+'B2+': [
+  { word: "polarize", pron: "/ˈpəʊləraɪz/", trans: "使极化", example: "They managed to polarize the problem with a creative solution." },
+  { word: "detour", pron: "/ˈdi:tʊr/", trans: "绕路", example: "She needs to detour her plan before the meeting starts." },
+  { word: "undress", pron: "", trans: "暴露", example: "They managed to undress the problem with a creative solution." },
+  { word: "exude", pron: "/ɪgˈzju:d/", trans: "显露", example: "They managed to exude the problem with a creative solution." },
+  { word: "overrule", pron: "/ˌəʊvəˈru:l/", trans: "驳回", example: "He decided to overrule the issue as quickly as possible." },
+  { word: "earmark", pron: "/ˈɪəmɑ:k/", trans: "标记", example: "It is wise to earmark carefully when facing this situation." },
+  { word: "proliferate", pron: "/prəˈlɪfəreɪt/", trans: "增生", example: "He decided to proliferate the issue as quickly as possible." },
+  { word: "pertain", pron: "/pəˈteɪn/", trans: "关于", example: "It is wise to pertain carefully when facing this situation." },
+  { word: "weaving", pron: "", trans: "织成", example: "He decided to weaving the issue as quickly as possible." },
+  { word: "cede", pron: "/si:d/", trans: "让给", example: "He decided to cede the issue as quickly as possible." },
+  { word: "bellow", pron: "/ˈbeləʊ/", trans: "咆哮", example: "Learning to bellow well is an important professional skill." },
+  { word: "paved", pron: "", trans: "为…铺平道路", example: "Learning to paved well is an important professional skill." },
+  { word: "stow", pron: "/stəʊ/", trans: "装载", example: "You should stow this task before the end of the day." },
+  { word: "overpower", pron: "", trans: "制服", example: "She needs to overpower her plan before the meeting starts." },
+  { word: "engrave", pron: "/ɪnˈgreɪv/", trans: "铭记", example: "He decided to engrave the issue as quickly as possible." },
+  { word: "clinch", pron: "/klɪntʃ/", trans: "达成", example: "You should clinch this task before the end of the day." },
+  { word: "darn", pron: "/dɑ:n/", trans: "织补", example: "You should darn this task before the end of the day." },
+  { word: "evict", pron: "/ɪˈvɪkt/", trans: "依法驱逐", example: "It is wise to evict carefully when facing this situation." },
+  { word: "refresh", pron: "/rɪˈfreʃ/", trans: "翻新", example: "They managed to refresh the problem with a creative solution." },
+  { word: "transpire", pron: "/trænˈspaɪr/", trans: "蒸发", example: "It is wise to transpire carefully when facing this situation." },
+  { word: "hijack", pron: "/ˈhaɪdʒæk/", trans: "劫持", example: "They managed to hijack the problem with a creative solution." },
+  { word: "negate", pron: "/nɪˈgeɪt/", trans: "取消", example: "She needs to negate her plan before the meeting starts." },
+  { word: "segregate", pron: "/ˈsegrɪgeɪt/", trans: "分开", example: "He decided to segregate the issue as quickly as possible." },
+  { word: "contested", pron: "", trans: "争辩", example: "It is wise to contested carefully when facing this situation." },
+  { word: "sadden", pron: "/ˈsædn/", trans: "使悲哀", example: "You should sadden this task before the end of the day." },
+  { word: "meditate", pron: "/ˈmedɪteɪt/", trans: "沉思", example: "It is wise to meditate carefully when facing this situation." },
+  { word: "concoct", pron: "/kənˈkɒkt/", trans: "调制", example: "She needs to concoct her plan before the meeting starts." },
+  { word: "looting", pron: "", trans: "抢劫", example: "It is wise to looting carefully when facing this situation." },
+  { word: "abort", pron: "/əˈbɔ:t/", trans: "流产", example: "She needs to abort her plan before the meeting starts." },
+  { word: "missed", pron: "", trans: "错过", example: "He decided to missed the issue as quickly as possible." },
+  { word: "utterance", pron: "", trans: "表达", example: "The utterance of this project requires careful planning." },
+  { word: "vignette", pron: "/vɪnˈjet/", trans: "小插图", example: "Good vignette is essential for achieving long-term success." },
+  { word: "tubing", pron: "/ˈtju:bɪŋ/", trans: "装管", example: "Understanding tubing is key to making better decisions." },
+  { word: "litany", pron: "/ˈlɪtəni/", trans: "连祷", example: "The litany of this project requires careful planning." },
+  { word: "requisite", pron: "/ˈrekwɪzɪt/", trans: "要素", example: "He wrote a report about the requisite in modern society." },
+  { word: "dynamite", pron: "/ˈdaɪnəmaɪt/", trans: "炸药", example: "Understanding dynamite is key to making better decisions." },
+  { word: "illustrator", pron: "/ˈɪləstreɪtər/", trans: "插图画家", example: "The team discussed the illustrator of the new strategy." },
+  { word: "concussion", pron: "", trans: "震荡", example: "He wrote a report about the concussion in modern society." },
+  { word: "citizenry", pron: "/ˈsɪtɪzənri/", trans: "公民成市民", example: "The team discussed the citizenry of the new strategy." },
+  { word: "rind", pron: "/raɪnd/", trans: "外皮", example: "He wrote a report about the rind in modern society." },
+  { word: "proton", pron: "/ˈprəʊtɒn/", trans: "质子", example: "The team discussed the proton of the new strategy." },
+  { word: "potassium", pron: "/pəˈtæsiəm/", trans: "<化>钾", example: "He wrote a report about the potassium in modern society." },
+  { word: "incest", pron: "/ˈɪnsest/", trans: "乱伦", example: "She has developed a deep understanding of incest over time." },
+  { word: "eater", pron: "/ˈiːtər/", trans: "腐蚀物", example: "The team discussed the eater of the new strategy." },
+  { word: "ultrasound", pron: "", trans: "超声", example: "Understanding ultrasound is key to making better decisions." },
+  { word: "meltdown", pron: "/ˈmeltdaʊn/", trans: "彻底垮台", example: "Good meltdown is essential for achieving long-term success." },
+  { word: "warlord", pron: "/ˈwɔ:lɔ:d/", trans: "军阀", example: "He wrote a report about the warlord in modern society." },
+  { word: "fable", pron: "/ˈfeɪbl/", trans: "寓言", example: "The team discussed the fable of the new strategy." },
+  { word: "civility", pron: "/səˈvɪləti/", trans: "礼貌", example: "He wrote a report about the civility in modern society." },
+  { word: "neutrality", pron: "/nju:ˈtræləti/", trans: "中立", example: "Understanding neutrality is key to making better decisions." },
+  { word: "aerobics", pron: "/eəˈrəʊbɪks/", trans: "有氧健身法", example: "The team discussed the aerobics of the new strategy." },
+  { word: "burnout", pron: "/ˈbɜ:naʊt/", trans: "烧毁", example: "The team discussed the burnout of the new strategy." },
+  { word: "cadence", pron: "/ˈkeɪdns/", trans: "节奏", example: "The cadence of this project requires careful planning." },
+  { word: "drilling", pron: "", trans: "演练", example: "She has developed a deep understanding of drilling over time." },
+  { word: "fourteenth", pron: "", trans: "第十四", example: "The team discussed the fourteenth of the new strategy." },
+  { word: "engraving", pron: "/ɪnˈgreɪvɪŋ/", trans: "版画", example: "The engraving of this project requires careful planning." },
+  { word: "hijacker", pron: "/ˈhaɪdʒækər/", trans: "劫匪", example: "The team discussed the hijacker of the new strategy." },
+  { word: "flowering", pron: "/ˈflaʊərɪŋ/", trans: "开花", example: "She has developed a deep understanding of flowering over time." },
+  { word: "aforementioned", pron: "/əˌfɔ:ˈmenʃənd/", trans: "上述的", example: "The results were surprisingly aforementioned given the circumstances." },
+  { word: "prized", pron: "/praɪzd/", trans: "被看作最重要的", example: "His prized attitude helped the whole team stay motivated." },
+  { word: "stagnant", pron: "/ˈstægnənt/", trans: "停滞的", example: "His stagnant attitude helped the whole team stay motivated." },
+  { word: "hectic", pron: "/ˈhektɪk/", trans: "潮红", example: "It is hectic to review your work before submitting it." },
+  { word: "migratory", pron: "/ˈmaɪgrətri/", trans: "迁移的", example: "The results were surprisingly migratory given the circumstances." },
+  { word: "bent", pron: "/bent/", trans: "爱好", example: "It is bent to review your work before submitting it." },
+  { word: "nonstop", pron: "/ˈnɑnˈstɑp/", trans: "班机", example: "The situation became quite nonstop as the deadline approached." },
+  { word: "albanian", pron: "", trans: "阿尔巴尼亚的", example: "The situation became quite albanian as the deadline approached." },
+  { word: "lifeless", pron: "/ˈlaɪfləs/", trans: "无生命的", example: "The results were surprisingly lifeless given the circumstances." },
+  { word: "regal", pron: "/ˈri:gl/", trans: "君主的", example: "It is regal to review your work before submitting it." },
+  { word: "assured", pron: "/əˈʃʊəd/", trans: "保险", example: "The situation became quite assured as the deadline approached." },
+  { word: "unfavorable", pron: "", trans: "不利的", example: "The situation became quite unfavorable as the deadline approached." },
+  { word: "joyous", pron: "/ˈdʒɔɪəs/", trans: "欢娱", example: "She gave a joyous and well-prepared response to the question." },
+  { word: "disgruntled", pron: "", trans: "怏怏", example: "She gave a disgruntled and well-prepared response to the question." },
+  { word: "quintessential", pron: "/ˌkwɪntəˈsɛnʃəl/", trans: "精髓的", example: "His quintessential attitude helped the whole team stay motivated." },
+  { word: "finnish", pron: "/ˈfɪnɪʃ/", trans: "芬兰的", example: "A finnish approach to learning leads to better outcomes." },
+  { word: "untreated", pron: "", trans: "未加工的", example: "The situation became quite untreated as the deadline approached." },
+  { word: "lovingly", pron: "", trans: "亲爱地", example: "She lovingly completed all her assignments before the deadline." },
+  { word: "decisively", pron: "/dɪˈsaɪsɪvlɪ/", trans: "决然地", example: "He decisively chose the most efficient path to solve the problem." },
+  { word: "impossibly", pron: "", trans: "不可能地", example: "He spoke impossibly and clearly in front of the audience." },
+  { word: "grimly", pron: "", trans: "可怕地", example: "He grimly chose the most efficient path to solve the problem." },
+  { word: "doubtless", pron: "/ˈdaʊtləs/", trans: "多半", example: "She doubtless realized that preparation was the key to success." },
+],
+
+'C1': [
+  { word: "chafe", pron: "/tʃeɪf/", trans: "擦热", example: "They managed to chafe the problem with a creative solution." },
+  { word: "assail", pron: "/əˈseɪl/", trans: "攻击", example: "They managed to assail the problem with a creative solution." },
+  { word: "reconstitute", pron: "/ˌri:ˈkɒnstɪtju:t/", trans: "再组成", example: "They managed to reconstitute the problem with a creative solution." },
+  { word: "tantalize", pron: "/ˈtæntəlaɪz/", trans: "逗弄", example: "It is wise to tantalize carefully when facing this situation." },
+  { word: "surcharge", pron: "/ˈsɜ:tʃɑ:dʒ/", trans: "超载", example: "He decided to surcharge the issue as quickly as possible." },
+  { word: "belittle", pron: "/bɪˈlɪtl/", trans: "轻视", example: "You should belittle this task before the end of the day." },
+  { word: "fatten", pron: "/ˈfætn/", trans: "喂肥", example: "Learning to fatten well is an important professional skill." },
+  { word: "char", pron: "/tʃɑr/", trans: "烧焦", example: "It is wise to char carefully when facing this situation." },
+  { word: "constrict", pron: "/kənˈstrɪkt/", trans: "压缩", example: "You should constrict this task before the end of the day." },
+  { word: "smudge", pron: "", trans: "弄脏", example: "They managed to smudge the problem with a creative solution." },
+  { word: "uprooted", pron: "", trans: "根除", example: "She needs to uprooted her plan before the meeting starts." },
+  { word: "plunder", pron: "", trans: "掠夺", example: "Learning to plunder well is an important professional skill." },
+  { word: "sizzle", pron: "/ˈsɪzl/", trans: "烧灼", example: "It is wise to sizzle carefully when facing this situation." },
+  { word: "roil", pron: "/rɔɪl/", trans: "搅混", example: "Learning to roil well is an important professional skill." },
+  { word: "trespass", pron: "/ˈtrespəs/", trans: "侵入", example: "She needs to trespass her plan before the meeting starts." },
+  { word: "invert", pron: "/ɪnˈvɜ:t/", trans: "使反转", example: "She needs to invert her plan before the meeting starts." },
+  { word: "mismatch", pron: "/ˈmɪsmætʃ/", trans: "错配", example: "He decided to mismatch the issue as quickly as possible." },
+  { word: "plod", pron: "/plɒd/", trans: "沉重地走", example: "They managed to plod the problem with a creative solution." },
+  { word: "enshrine", pron: "/ɪnˈʃraɪn/", trans: "珍藏", example: "She needs to enshrine her plan before the meeting starts." },
+  { word: "depose", pron: "/dɪˈpəʊz/", trans: "罢免", example: "They managed to depose the problem with a creative solution." },
+  { word: "recuperate", pron: "/rɪˈku:pəreɪt/", trans: "恢复", example: "She needs to recuperate her plan before the meeting starts." },
+  { word: "overhang", pron: "/ˌəʊvəˈhæŋ/", trans: "伸出", example: "He decided to overhang the issue as quickly as possible." },
+  { word: "placate", pron: "/pləˈkeɪt/", trans: "安抚", example: "He decided to placate the issue as quickly as possible." },
+  { word: "engross", pron: "/ɪnˈgrəʊs/", trans: "使全神贯注", example: "You should engross this task before the end of the day." },
+  { word: "assent", pron: "/əˈsent/", trans: "赞同", example: "Learning to assent well is an important professional skill." },
+  { word: "jettison", pron: "/ˈdʒetɪsn/", trans: "抛弃", example: "He decided to jettison the issue as quickly as possible." },
+  { word: "rant", pron: "/rænt/", trans: "咆哮", example: "He decided to rant the issue as quickly as possible." },
+  { word: "foreclose", pron: "/fɔ:ˈkləʊz/", trans: "排除", example: "He decided to foreclose the issue as quickly as possible." },
+  { word: "scrambled", pron: "", trans: "攀登", example: "You should scrambled this task before the end of the day." },
+  { word: "fostering", pron: "", trans: "培养", example: "It is wise to fostering carefully when facing this situation." },
+  { word: "secularism", pron: "/ˈsekjələrɪzəm/", trans: "现世主义", example: "The team discussed the secularism of the new strategy." },
+  { word: "realignment", pron: "", trans: "改组", example: "He wrote a report about the realignment in modern society." },
+  { word: "syndicate", pron: "/ˈsɪndɪkət/", trans: "财团", example: "Good syndicate is essential for achieving long-term success." },
+  { word: "overseer", pron: "/ˈoʊvərsɪr/", trans: "监工", example: "The overseer of this project requires careful planning." },
+  { word: "sidekick", pron: "/ˈsaɪdkɪk/", trans: "死党", example: "Understanding sidekick is key to making better decisions." },
+  { word: "sterilization", pron: "/ˌstɛrəlɪˈzeʃən/", trans: "杀菌", example: "Understanding sterilization is key to making better decisions." },
+  { word: "dill", pron: "/dɪl/", trans: "草茴香", example: "She has developed a deep understanding of dill over time." },
+  { word: "liquidity", pron: "/lɪˈkwɪdəti/", trans: "流动性", example: "Understanding liquidity is key to making better decisions." },
+  { word: "tenderloin", pron: "/ˈtendəlɔɪn/", trans: "里脊", example: "Understanding tenderloin is key to making better decisions." },
+  { word: "punctuation", pron: "", trans: "标点法", example: "Understanding punctuation is key to making better decisions." },
+  { word: "falcon", pron: "/ˈfɔ:lkən/", trans: "猎鹰", example: "He wrote a report about the falcon in modern society." },
+  { word: "restaurateur", pron: "", trans: "餐馆老板", example: "He wrote a report about the restaurateur in modern society." },
+  { word: "mirage", pron: "/ˈmɪrɑ:ʒ/", trans: "幻景", example: "She has developed a deep understanding of mirage over time." },
+  { word: "masquerade", pron: "/ˌmæskəˈreɪd/", trans: "伪装", example: "Understanding masquerade is key to making better decisions." },
+  { word: "forebear", pron: "", trans: "祖先", example: "The team discussed the forebear of the new strategy." },
+  { word: "dispenser", pron: "", trans: "配药师", example: "He wrote a report about the dispenser in modern society." },
+  { word: "alleyway", pron: "/ˈæliˌwe/", trans: "小巷", example: "She has developed a deep understanding of alleyway over time." },
+  { word: "schoolgirl", pron: "/ˈsku:lgɜ:l/", trans: "女学生", example: "She has developed a deep understanding of schoolgirl over time." },
+  { word: "refrigeration", pron: "", trans: "冷藏", example: "The team discussed the refrigeration of the new strategy." },
+  { word: "lifeboat", pron: "/ˈlaɪfbəʊt/", trans: "救生艇", example: "The lifeboat of this project requires careful planning." },
+  { word: "hiding", pron: "/ˈhaɪdɪŋ/", trans: "躲藏", example: "He wrote a report about the hiding in modern society." },
+  { word: "bile", pron: "/baɪl/", trans: "胆汁", example: "Good bile is essential for achieving long-term success." },
+  { word: "burrito", pron: "/bʊˈri:təʊ/", trans: "墨西哥玉米煎饼", example: "Good burrito is essential for achieving long-term success." },
+  { word: "anchovy", pron: "/ˈæntʃəvi/", trans: "鳀鱼", example: "The team discussed the anchovy of the new strategy." },
+  { word: "router", pron: "", trans: "刳刨者", example: "Understanding router is key to making better decisions." },
+  { word: "eccentricity", pron: "/ˌeksenˈtrɪsəti/", trans: "古怪", example: "The eccentricity of this project requires careful planning." },
+  { word: "coolness", pron: "/ˈku:lnəs/", trans: "冷静", example: "He wrote a report about the coolness in modern society." },
+  { word: "hangout", pron: "/ˈhæŋˌaʊt/", trans: "住所", example: "Understanding hangout is key to making better decisions." },
+  { word: "feral", pron: "/ˈferəl/", trans: "野生的", example: "His feral attitude helped the whole team stay motivated." },
+  { word: "genteel", pron: "/dʒenˈti:l/", trans: "文雅的", example: "A genteel approach to learning leads to better outcomes." },
+  { word: "starry", pron: "/ˈstɑ:ri/", trans: "布满星星的", example: "It is starry to review your work before submitting it." },
+  { word: "admiring", pron: "", trans: "赞赏", example: "She gave a admiring and well-prepared response to the question." },
+  { word: "feisty", pron: "/ˈfaɪsti/", trans: "活跃的", example: "His feisty attitude helped the whole team stay motivated." },
+  { word: "endearing", pron: "/ɪnˈdɪərɪŋ/", trans: "使人喜欢的", example: "It is endearing to review your work before submitting it." },
+  { word: "degenerate", pron: "/dɪˈdʒenəreɪt/", trans: "恶化", example: "She gave a degenerate and well-prepared response to the question." },
+  { word: "tepid", pron: "/ˈtepɪd/", trans: "微温的", example: "It is tepid to review your work before submitting it." },
+  { word: "defenseless", pron: "", trans: "无保护的", example: "It is defenseless to review your work before submitting it." },
+  { word: "unfettered", pron: "", trans: "不受约束的", example: "His unfettered attitude helped the whole team stay motivated." },
+  { word: "zealous", pron: "/ˈzeləs/", trans: "热心的", example: "It is zealous to review your work before submitting it." },
+  { word: "irritated", pron: "/ˈɪrɪteɪtɪd/", trans: "恼怒的", example: "It is irritated to review your work before submitting it." },
+  { word: "concise", pron: "/kənˈsaɪs/", trans: "简约", example: "She gave a concise and well-prepared response to the question." },
+  { word: "boisterous", pron: "/ˈbɔɪstərəs/", trans: "狂暴的", example: "His boisterous attitude helped the whole team stay motivated." },
+  { word: "oriented", pron: "", trans: "导向的", example: "The results were surprisingly oriented given the circumstances." },
+  { word: "weeping", pron: "/ˈwi:pɪŋ/", trans: "流泪", example: "The results were surprisingly weeping given the circumstances." },
+  { word: "sketchy", pron: "/ˈsketʃi/", trans: "概要的", example: "His sketchy attitude helped the whole team stay motivated." },
+  { word: "ruefully", pron: "/ˈrufəlɪ/", trans: "悲伤地", example: "They ruefully achieved their goal through consistent hard work." },
+  { word: "passively", pron: "", trans: "被动地", example: "He passively chose the most efficient path to solve the problem." },
+  { word: "deceptively", pron: "/dɪˈsɛptɪvlɪ/", trans: "迷惑地", example: "He deceptively chose the most efficient path to solve the problem." },
+  { word: "ominously", pron: "/ˈɑmənəslɪ/", trans: "恶兆地", example: "She ominously realized that preparation was the key to success." },
+  { word: "smartly", pron: "/smɑ:tlɪ/", trans: "潇洒地", example: "He spoke smartly and clearly in front of the audience." },
+],
+
+}; // end vocabBanks
+
+// ===== WORD MEMORY TRACKING =====
+// Tracks per-word difficulty ratings and study history
+// Key format: "LEVEL_wordIndex"  e.g. "B1+_5"
+let wordMemory = {};
+// wordMemory["B1+_3"] = { ratings: ["hard","ok"], seen: 2, lastDay: 4 }
+
+function getMemoryKey(level, idx) {
+  return level + '_' + idx;
+}
+
+// ===== SM-2 SPACED REPETITION (from Fluent project) =====
+function _initMemEntry() {
+  return {
+    ratings: [], seen: 0, lastDay: 0,
+    // SM-2 fields
+    easinessFactor: 2.5,
+    intervalDays: 1,
+    repetitions: 0,
+    dueDate: null,          // 'YYYY-MM-DD'
+    masteryLevel: 0,        // 0-5 stars
+    consecutiveCorrect: 0,
+    consecutiveIncorrect: 0
+  };
+}
+
+function _upgradeMemEntry(mem) {
+  // backward compat: add SM-2 fields to old entries
+  if (mem.easinessFactor === undefined) mem.easinessFactor = 2.5;
+  if (mem.intervalDays   === undefined) mem.intervalDays   = 1;
+  if (mem.repetitions    === undefined) mem.repetitions    = 0;
+  if (mem.dueDate        === undefined) mem.dueDate        = null;
+  if (mem.masteryLevel   === undefined) mem.masteryLevel   = 0;
+  if (mem.consecutiveCorrect   === undefined) mem.consecutiveCorrect   = 0;
+  if (mem.consecutiveIncorrect === undefined) mem.consecutiveIncorrect = 0;
+  return mem;
+}
+
+function _runSM2(mem, rating) {
+  // Map rating → SM-2 quality (0-5)
+  const q = rating === 'easy' ? 5 : rating === 'ok' ? 3 : 1;
+
+  // Update consecutive counters
+  if (q >= 3) {
+    mem.consecutiveCorrect++;
+    mem.consecutiveIncorrect = 0;
+    mem.repetitions++;
+  } else {
+    mem.consecutiveIncorrect++;
+    mem.consecutiveCorrect = 0;
+    mem.repetitions = 0;
+  }
+
+  // Calculate next interval (SM-2)
+  if (q < 3) {
+    mem.intervalDays = 1;
+  } else if (mem.repetitions === 1) {
+    mem.intervalDays = 1;
+  } else if (mem.repetitions === 2) {
+    mem.intervalDays = 6;
+  } else {
+    mem.intervalDays = Math.round(mem.intervalDays * mem.easinessFactor);
+  }
+
+  // Update easiness factor
+  mem.easinessFactor += 0.1 - (5 - q) * (0.08 + (5 - q) * 0.02);
+  mem.easinessFactor = Math.max(1.3, mem.easinessFactor);
+
+  // Set next due date
+  const dueD = new Date();
+  dueD.setDate(dueD.getDate() + mem.intervalDays);
+  mem.dueDate = dueD.toISOString().split('T')[0];
+
+  // Update mastery level (0-5 stars)
+  if (q >= 4 && mem.consecutiveCorrect >= 3) {
+    mem.masteryLevel = Math.min(5, mem.masteryLevel + 1);
+  } else if (q === 5 && mem.consecutiveCorrect >= 2 && mem.masteryLevel === 0) {
+    mem.masteryLevel = 1;
+  } else if (q <= 1 && mem.consecutiveIncorrect >= 2) {
+    mem.masteryLevel = Math.max(0, mem.masteryLevel - 1);
+  }
+
+  return mem;
+}
+
+function recordWordRating(wordIdx, rating) {
+  const key = getMemoryKey(currentLevel, wordIdx);
+  if (!wordMemory[key]) wordMemory[key] = _initMemEntry();
+  else _upgradeMemEntry(wordMemory[key]);
+
+  wordMemory[key].ratings.push(rating);
+  wordMemory[key].seen++;
+  wordMemory[key].lastDay = currentDay;
+  _runSM2(wordMemory[key], rating);
+}
+
+// Difficulty = inverse of mastery (for smart mode sorting)
+function getWordDifficulty(level, idx) {
+  const key = getMemoryKey(level, idx);
+  const mem = wordMemory[key];
+  if (!mem) return 50;
+  _upgradeMemEntry(mem);
+  // Use masteryLevel if available, else fall back to ratings
+  if (mem.masteryLevel !== undefined) return (5 - mem.masteryLevel) * 20; // 0 stars=100, 5 stars=0
+  const scoreMap = { hard: 100, ok: 50, easy: 0 };
+  const avg = mem.ratings.reduce((s, r) => s + (scoreMap[r] || 50), 0) / (mem.ratings.length || 1);
+  return avg;
+}
+
+// Get words due for review today (SM-2 schedule)
+function getDueWords() {
+  const today = new Date().toISOString().split('T')[0];
+  const bank = vocabBanks[currentLevel] || vocabBanks['B1+'];
+  const due = [];
+  bank.forEach((w, i) => {
+    const mem = wordMemory[getMemoryKey(currentLevel, i)];
+    if (mem && mem.dueDate && mem.dueDate <= today) {
+      due.push({ ...w, _idx: i, _dueDate: mem.dueDate });
+    }
+  });
+  return due.sort((a, b) => a._dueDate.localeCompare(b._dueDate));
+}
+
+// ===== ACHIEVEMENT SYSTEM =====
+const ACHIEVEMENTS = [
+  { id: 'first_word',  icon: '🌱', name: '初学者',   desc: '评分了第一个单词！' },
+  { id: 'streak_3',   icon: '🔥', name: '三日连击',  desc: '连续学习3天！' },
+  { id: 'streak_7',   icon: '💪', name: '一周坚持',  desc: '连续学习7天！' },
+  { id: 'rated_20',   icon: '📚', name: '词汇猎手',  desc: '累计评分20个单词！' },
+  { id: 'rated_50',   icon: '🎯', name: '单词达人',  desc: '累计评分50个单词！' },
+  { id: 'mastered_1', icon: '⭐', name: '第一个满星', desc: '有一个单词达到5星掌握！' },
+  { id: 'mastered_5', icon: '🏆', name: '精通达人',  desc: '5个单词达到5星掌握！' },
+  { id: 'streak_30',  icon: '👑', name: '月度冠军',  desc: '连续学习30天！' },
+];
+let unlockedAchievements = [];
+
+function checkAchievements() {
+  const memKeys = Object.keys(wordMemory).filter(k => k.startsWith(currentLevel + '_'));
+  const totalRated = memKeys.length;
+  const masteredCount = memKeys.filter(k => (wordMemory[k].masteryLevel || 0) >= 5).length;
+
+  const conditions = {
+    first_word:  totalRated >= 1,
+    streak_3:    streak >= 3,
+    streak_7:    streak >= 7,
+    streak_30:   streak >= 30,
+    rated_20:    totalRated >= 20,
+    rated_50:    totalRated >= 50,
+    mastered_1:  masteredCount >= 1,
+    mastered_5:  masteredCount >= 5,
+  };
+
+  ACHIEVEMENTS.forEach(ach => {
+    if (!unlockedAchievements.includes(ach.id) && conditions[ach.id]) {
+      unlockedAchievements.push(ach.id);
+      _showAchievementToast(ach);
+    }
+  });
+}
+
+function _showAchievementToast(ach) {
+  const t = document.createElement('div');
+  t.className = 'achievement-toast';
+  t.innerHTML = '<div style="font-size:2rem;margin-bottom:4px;">' + ach.icon + '</div>' +
+    '<div style="font-weight:800;font-size:0.95rem;">🏆 成就解锁！</div>' +
+    '<div style="font-size:1rem;font-weight:700;margin:3px 0;">' + ach.name + '</div>' +
+    '<div style="font-size:0.8rem;opacity:0.9;">' + ach.desc + '</div>';
+  document.body.appendChild(t);
+  setTimeout(() => { t.style.opacity = '0'; t.style.transform = 'translateX(120px)'; }, 3200);
+  setTimeout(() => t.remove(), 3600);
+}
+
+// Get vocab for today:
+//  - Uses REAL calendar date as rotation seed → words change every natural day automatically
+//  - After 20+ words rated → switches to smart memory mode (prioritise "hard" words)
+function getVocabForToday() {
+  const bank = vocabBanks[currentLevel] || vocabBanks['B1+'];
+  const total = bank.length; // 60 per level
+
+  // Count how many words of this level have been rated
+  const ratedCount = Object.keys(wordMemory)
+    .filter(k => k.startsWith(currentLevel + '_')).length;
+
+  if (ratedCount >= 20) {
+    // ── SMART MEMORY MODE (SM-2) ────────────────────────────────────────
+    // Priority: 1) due today/overdue, 2) low mastery, 3) least recently seen
+    const today = new Date().toISOString().split('T')[0];
+    const scored = bank.map((_, i) => {
+      const mem = wordMemory[getMemoryKey(currentLevel, i)];
+      const isDue = mem && mem.dueDate && mem.dueDate <= today;
+      const mastery = mem ? (mem.masteryLevel || 0) : 0;
+      const lastDay = mem ? (mem.lastDay || 0) : 0;
+      const difficulty = getWordDifficulty(currentLevel, i);
+      // Sort key: due items first, then by difficulty desc, then least seen
+      return { idx: i, isDue: isDue ? 1 : 0, difficulty, mastery, lastDay };
+    });
+    scored.sort((a, b) => {
+      if (b.isDue !== a.isDue) return b.isDue - a.isDue;
+      if (b.difficulty !== a.difficulty) return b.difficulty - a.difficulty;
+      return a.lastDay - b.lastDay;
+    });
+    return scored.slice(0, 10).map(x => ({ ...bank[x.idx], _idx: x.idx }));
+  }
+
+  // ── CALENDAR-DATE ROTATION ─────────────────────────────────────────
+  // dayIndex = days since a fixed epoch (Jan 1 2026), so it advances every midnight
+  const epoch = new Date('2026-01-01');
+  const today  = new Date();
+  today.setHours(0, 0, 0, 0);
+  const dayIndex = Math.floor((today - epoch) / 86400000); // increments daily
+
+  // Each day selects a different window of 10 words from the 60-word bank
+  const offset = (dayIndex * 10) % total;
+  const result = [];
+  for (let i = 0; i < 10; i++) {
+    const idx = (offset + i) % total;
+    result.push({ ...bank[idx], _idx: idx });
+  }
+  return result;
+}
+
+// ===== ANALYTICS: Level Recommendation =====
+function getLevelAnalysis() {
+  const bank = vocabBanks[currentLevel] || vocabBanks['B1+'];
+  const total = bank.length;
+  let hard = 0, ok = 0, easy = 0, seen = 0;
+  for (let i = 0; i < total; i++) {
+    const key = getMemoryKey(currentLevel, i);
+    const mem = wordMemory[key];
+    if (!mem || mem.ratings.length === 0) continue;
+    seen++;
+    const last = mem.ratings[mem.ratings.length - 1];
+    if (last === 'hard') hard++;
+    else if (last === 'ok') ok++;
+    else easy++;
+  }
+  if (seen < 5) return null; // not enough data
+  const hardPct = hard / seen;
+  const easyPct = easy / seen;
+  const levels = ['A2', 'B1', 'B1+', 'B2', 'B2+'];
+  const curIdx = levels.indexOf(currentLevel);
+  let suggestion = null;
+  if (easyPct > 0.7 && curIdx < levels.length - 1) {
+    suggestion = { dir: 'up', level: levels[curIdx + 1], reason: easy + '/' + seen + ' 个单词评为简单（' + Math.round(easyPct * 100) + '%），建议升级！' };
+  } else if (hardPct > 0.6 && curIdx > 0) {
+    suggestion = { dir: 'down', level: levels[curIdx - 1], reason: hard + '/' + seen + ' 个单词评为困难（' + Math.round(hardPct * 100) + '%），建议降一级巩固。' };
+  }
+  return { hard, ok, easy, seen, hardPct, easyPct, suggestion };
+}
+
+// ===================== VOCABULARY (legacy — kept for compatibility) =====================
+const vocabWords = [
+  { word: "Inevitable", pron: "/ɪnˈɛvɪtəbl/", trans: "不可避免的", example: "Change is inevitable in today's world." },
+  { word: "Perspective", pron: "/pərˈspɛktɪv/", trans: "观点；视角", example: "Try to see it from a different perspective." },
+  { word: "Consequence", pron: "/ˈkɒnsɪkwəns/", trans: "后果；影响", example: "You must face the consequences of your actions." },
+  { word: "Ambiguous", pron: "/æmˈbɪɡjuəs/", trans: "模糊的；含义不清的", example: "The contract was ambiguous, so both sides disagreed." },
+  { word: "Significant", pron: "/sɪɡˈnɪfɪkənt/", trans: "重大的；显著的", example: "There has been a significant improvement in her English." },
+  { word: "Acknowledge", pron: "/əkˈnɒlɪdʒ/", trans: "承认；认可", example: "He acknowledged that he had made a mistake." },
+  { word: "Controversial", pron: "/ˌkɒntrəˈvɜːʃəl/", trans: "有争议的", example: "The new policy is highly controversial." },
+  { word: "Underestimate", pron: "/ˌʌndərˈɛstɪmeɪt/", trans: "低估", example: "Never underestimate the power of consistent practice." },
+  { word: "Demonstrate", pron: "/ˈdɛmənstreɪt/", trans: "证明；展示", example: "The study demonstrates that sleep affects memory." },
+  { word: "Circumstance", pron: "/ˈsɜːkəmstæns/", trans: "情况；环境；境况", example: "Under no circumstances should you give up." }
+];
+
+function speakVocab(i) {
+  const v = todayVocab[i];
+  if (v) speakText(v.word + '. ' + v.example);
+}
+
+// ---- Part-of-speech guesser ----
+function guessPos(word, trans) {
+  const w = (word || '').toLowerCase();
+  // Strong noun suffixes
+  if (/tion$|sion$|ment$|ness$|ity$|ance$|ence$|ship$|hood$|dom$|ism$|ist$|ure$/.test(w)) return 'n.';
+  // Adverb suffix
+  if (/ingly$|ily$/.test(w)) return 'adv.';
+  if (/ly$/.test(w) && w.length > 5) return 'adv.';
+  // Adjective from translation (ending in 的)
+  if (/的$/.test(trans)) return 'adj.';
+  // Adjective suffixes
+  if (/ful$|less$|ous$|ive$|able$|ible$|ent$|ant$|ical$|ical$/.test(w)) return 'adj.';
+  // Verb suffixes
+  if (/ize$|ise$|ate$|ify$|fy$/.test(w)) return 'v.';
+  // Default: most remaining words in this bank are verbs
+  return 'v.';
+}
+
+// ---- Vocab detail modal ----
+function showVocabDetail(i) {
+  const v = todayVocab[i];
+  if (!v) return;
+  const pos = guessPos(v.word, v.trans);
+  const posColors = { 'n.': '#3b82f6', 'v.': '#10b981', 'adj.': '#8b5cf6', 'adv.': '#f59e0b' };
+  const posColor = posColors[pos] || '#6b7280';
+  const memKey = (currentLevel || 'B1+') + '_' + (v._idx !== undefined ? v._idx : i);
+  const mem = wordMemory[memKey];
+  const lastRating = mem && mem.ratings.length ? mem.ratings[mem.ratings.length - 1] : null;
+
+  // Build example: bold the target word in the example
+  const highlighted = v.example.replace(
+    new RegExp('\\b' + v.word + '\\b', 'i'),
+    match => '<strong style="color:var(--primary);">' + match + '</strong>'
+  );
+
+  // Mastery stars
+  if (mem) _upgradeMemEntry(mem);
+  const masteryLv = mem ? (mem.masteryLevel || 0) : 0;
+  const starsDisplay = '⭐'.repeat(masteryLv) + '☆'.repeat(5 - masteryLv);
+  const nextReview = mem && mem.dueDate
+    ? '<span style="font-size:0.78rem;color:var(--gray);">📅 下次复习：' + mem.dueDate + '</span>'
+    : '';
+
+  document.getElementById('modal-content').innerHTML =
+    '<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:4px;">' +
+      '<div>' +
+        '<span style="font-size:2rem;font-weight:800;color:var(--dark);">' + v.word + '</span>&nbsp;' +
+        '<span style="display:inline-block;background:' + posColor + ';color:white;border-radius:6px;padding:2px 9px;font-size:0.78rem;font-weight:700;vertical-align:middle;">' + pos + '</span>' +
+      '</div>' +
+      '<button onclick="hideModal()" style="background:none;border:none;font-size:1.4rem;cursor:pointer;color:var(--gray);line-height:1;">✕</button>' +
+    '</div>' +
+    '<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">' +
+      '<div style="font-style:italic;color:var(--gray);font-size:1rem;">' + v.pron + '</div>' +
+      '<div style="font-size:0.85rem;color:#f59e0b;letter-spacing:-1px;" title="掌握度">' + starsDisplay + '</div>' +
+      nextReview +
+    '</div>' +
+    '<div style="font-size:1.4rem;font-weight:700;color:var(--primary);margin-bottom:16px;">' + v.trans + '</div>' +
+    '<div style="background:var(--gray-light);border-radius:12px;padding:14px;margin-bottom:16px;">' +
+      '<div style="font-size:0.75rem;font-weight:700;color:var(--gray);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;">📖 例句 Example</div>' +
+      '<div style="font-size:0.95rem;color:var(--dark);line-height:1.7;">' + highlighted + '</div>' +
+    '</div>' +
+    '<div style="display:flex;gap:10px;margin-bottom:16px;">' +
+      '<button onclick="speakText(\'' + v.word.replace(/'/g,"\\'") + '\')" style="flex:1;background:var(--primary-light);color:var(--primary);border:2px solid var(--primary);border-radius:10px;padding:10px;font-size:0.88rem;font-weight:700;cursor:pointer;">🔊 朗读单词</button>' +
+      '<button onclick="speakText(\'' + v.example.replace(/'/g,"\\'") + '\')" style="flex:1;background:var(--purple-light);color:var(--purple);border:2px solid var(--purple);border-radius:10px;padding:10px;font-size:0.88rem;font-weight:700;cursor:pointer;">🔊 朗读例句</button>' +
+    '</div>' +
+    '<div style="font-size:0.82rem;color:var(--gray);margin-bottom:8px;text-align:center;">💡 评分后 AI 自动安排下次复习时间</div>' +
+    '<div style="display:flex;gap:8px;">' +
+      '<button onclick="rateAndShowFeedback(' + i + ',\'hard\')" style="flex:1;background:var(--red-light);color:var(--red);border:none;border-radius:10px;padding:12px;font-size:0.88rem;font-weight:700;cursor:pointer;">😰 难</button>' +
+      '<button onclick="rateAndShowFeedback(' + i + ',\'ok\')" style="flex:1;background:var(--accent-light);color:#b45309;border:none;border-radius:10px;padding:12px;font-size:0.88rem;font-weight:700;cursor:pointer;">🙂 还好</button>' +
+      '<button onclick="rateAndShowFeedback(' + i + ',\'easy\')" style="flex:1;background:var(--green-light);color:var(--green);border:none;border-radius:10px;padding:12px;font-size:0.88rem;font-weight:700;cursor:pointer;">😄 简单</button>' +
+    '</div>';
+
+  document.getElementById('modal-overlay').classList.remove('hidden');
+}
+
+function renderVocab() {
+  const grid = document.getElementById('vocab-grid');
+  if (!grid) return;
+  todayVocab = getVocabForToday();  // day-based + memory rotation
+  const lv = LEVEL_INFO[currentLevel] || LEVEL_INFO['B1+'];
+  const daysPerCycle = Math.floor((vocabBanks[currentLevel]||vocabBanks['B1+']).length / 10);
+  const cycleNum = Math.floor((currentDay - 1) / daysPerCycle);
+  const headerNote = cycleNum > 0
+    ? '<div style="background:var(--accent-light);border-radius:8px;padding:8px 12px;font-size:0.82rem;color:#92400e;margin-bottom:10px;">🧠 <strong>智能复习模式：</strong>根据你的难度评分，优先展示需要强化的词汇！</div>'
+    : '<div style="background:var(--primary-light);border-radius:8px;padding:8px 12px;font-size:0.82rem;color:var(--primary);margin-bottom:10px;">📖 <strong>Day ' + currentDay + ' 新词：</strong>今日10个' + lv.badge + '级词汇</div>';
+  // Due-today banner
+  const dueWords = getDueWords();
+  const dueBanner = dueWords.length > 0
+    ? '<div style="background:linear-gradient(135deg,#667eea,#764ba2);border-radius:10px;padding:10px 14px;font-size:0.85rem;color:white;margin-bottom:10px;display:flex;align-items:center;gap:8px;">' +
+      '<span style="font-size:1.2rem;">🔔</span><div><strong>今天有 ' + dueWords.length + ' 个单词到期复习！</strong><div style="font-size:0.77rem;opacity:0.9;margin-top:2px;">根据记忆曲线，现在复习效果最好 ✨</div></div></div>'
+    : '';
+
+  const posColors = { 'n.': '#3b82f6', 'v.': '#10b981', 'adj.': '#8b5cf6', 'adv.': '#f59e0b' };
+  grid.innerHTML = dueBanner + headerNote + todayVocab.map((v, i) => {
+    const memKey = (currentLevel||'B1+') + '_' + (v._idx !== undefined ? v._idx : i);
+    const mem = wordMemory[memKey];
+    if (mem) _upgradeMemEntry(mem);
+    const masteryLevel = mem ? (mem.masteryLevel || 0) : 0;
+    const today = new Date().toISOString().split('T')[0];
+    const isDue = mem && mem.dueDate && mem.dueDate <= today;
+
+    // Stars display
+    const stars = '⭐'.repeat(masteryLevel) + '☆'.repeat(5 - masteryLevel);
+    const starBadge = '<span style="float:right;font-size:0.72rem;color:#f59e0b;letter-spacing:-1px;" title="掌握度 ' + masteryLevel + '/5星">' + stars + '</span>';
+
+    // Due badge
+    const dueBadge = isDue
+      ? '<span style="font-size:0.68rem;background:#dbeafe;color:#2563eb;border-radius:8px;padding:1px 6px;margin-left:4px;font-weight:700;">📅复习</span>'
+      : '';
+
+    const pos = guessPos(v.word, v.trans);
+    const posColor = posColors[pos] || '#6b7280';
+    const posBadge = '<span style="display:inline-block;background:' + posColor + ';color:white;border-radius:4px;padding:1px 6px;font-size:0.68rem;font-weight:700;margin-left:5px;vertical-align:middle;">' + pos + '</span>';
+
+    return '<div class="vocab-item" onclick="showVocabDetail(' + i + ')" style="cursor:pointer;" title="点击查看详情">' +
+      starBadge +
+      '<div class="vocab-word">' + v.word + posBadge + dueBadge + '</div>' +
+      '<div class="vocab-pron">' + v.pron + '</div>' +
+      '<div class="vocab-trans">' + v.trans + '</div>' +
+      '<div class="vocab-example">&ldquo;' + v.example + '&rdquo;</div>' +
+      '<div style="font-size:0.72rem;color:var(--gray);margin-top:6px;opacity:0.7;">👆 点击查看详情 / 朗读 / 评分</div>' +
+      '</div>';
+  }).join('');
+}
+
+function rateAndShowFeedback(i, rating) {
+  const v = todayVocab[i];
+  if (!v) return;
+  const idx = v._idx !== undefined ? v._idx : i;
+  recordWordRating(idx, rating);
+  saveProgress();
+  checkAchievements();
+
+  // Get updated mem
+  const mem = wordMemory[getMemoryKey(currentLevel, idx)];
+  const newMastery = mem ? mem.masteryLevel : 0;
+  const nextDate = mem && mem.dueDate ? mem.dueDate : '明天';
+  const intervalText = mem ? (mem.intervalDays === 1 ? '明天' : mem.intervalDays + '天后') : '明天';
+
+  const stars = '⭐'.repeat(newMastery) + '☆'.repeat(5 - newMastery);
+  const feedbackColor = rating === 'easy' ? 'var(--green)' : rating === 'ok' ? '#b45309' : 'var(--red)';
+  const feedbackMsg = rating === 'easy' ? '太棒了！记住了 🎉' : rating === 'ok' ? '不错，继续加油！👍' : '别担心，多复习几次就会了 💪';
+  const feedbackBg  = rating === 'easy' ? 'var(--green-light)' : rating === 'ok' ? 'var(--accent-light)' : 'var(--red-light)';
+
+  document.getElementById('modal-content').innerHTML =
+    '<div style="text-align:center;padding:10px 0;">' +
+      '<div style="font-size:2.5rem;margin-bottom:8px;">' + (rating==='easy'?'🎉':rating==='ok'?'👍':'💪') + '</div>' +
+      '<div style="font-size:1.1rem;font-weight:700;color:' + feedbackColor + ';">' + feedbackMsg + '</div>' +
+      '<div style="background:' + feedbackBg + ';border-radius:12px;padding:14px;margin:14px 0;">' +
+        '<div style="font-size:0.85rem;color:var(--gray);margin-bottom:4px;">掌握度更新</div>' +
+        '<div style="font-size:1.2rem;color:#f59e0b;letter-spacing:-1px;margin-bottom:4px;">' + stars + '</div>' +
+        '<div style="font-size:0.85rem;color:var(--gray);">' + newMastery + ' / 5 星</div>' +
+      '</div>' +
+      '<div style="background:var(--primary-light);border-radius:10px;padding:10px;margin-bottom:16px;">' +
+        '<div style="font-size:0.78rem;color:var(--gray);margin-bottom:2px;">📅 下次复习安排</div>' +
+        '<div style="font-weight:700;color:var(--primary);">' + intervalText + ' <span style="font-size:0.78rem;font-weight:400;color:var(--gray);">(' + nextDate + ')</span></div>' +
+      '</div>' +
+      '<button onclick="hideModal()" style="width:100%;background:var(--primary);color:white;border:none;border-radius:12px;padding:12px;font-size:0.95rem;font-weight:700;cursor:pointer;">✅ 继续</button>' +
+    '</div>';
+
+  renderVocab(); // refresh grid
+}
+
+function rateVocabWord(i, rating) {
+  const v = todayVocab[i];
+  if (!v) return;
+  const idx = v._idx !== undefined ? v._idx : i;
+  recordWordRating(idx, rating);
+  saveProgress();
+  renderVocab(); // refresh badges
+  // Check for level suggestion after 10+ ratings
+  const analysis = getLevelAnalysis();
+  if (analysis && analysis.suggestion && analysis.seen >= 10) {
+    const s = analysis.suggestion;
+    const newLv = LEVEL_INFO[s.level] || {};
+    const tip = document.getElementById('vocab-level-tip');
+    if (!tip) {
+      const grid = document.getElementById('vocab-grid');
+      if (grid) {
+        const div = document.createElement('div');
+        div.id = 'vocab-level-tip';
+        div.style.cssText = 'background:' + (s.dir==='up'?'var(--green-light)':'var(--accent-light)') + ';border-radius:10px;padding:12px;margin-top:12px;border-left:4px solid ' + (s.dir==='up'?'var(--green)':'var(--accent)');
+        div.innerHTML = '<strong>' + (s.dir==='up'?'📈 系统建议：你可以升级了！':'📉 系统建议：先巩固当前等级') + '</strong><br><span style="font-size:0.82rem;color:var(--gray);">' + s.reason + '</span><br><button onclick="showSettingsModal()" style="margin-top:6px;background:var(--primary);color:white;border:none;border-radius:6px;padding:4px 12px;font-size:0.8rem;cursor:pointer;">⚙️ 前往设置调整等级</button>';
+        grid.after(div);
+      }
+    }
+  }
+}
+
+// ===================== FLASHCARDS =====================
+const flashcards = [
+  { word: "inevitable", pron: "/ɪnˈɛvɪtəbl/", trans: "不可避免的", example: "Conflict is inevitable when people have opposing interests. 当人们利益相悖时，冲突不可避免。" },
+  { word: "perspective", pron: "/pərˈspɛktɪv/", trans: "观点；视角", example: "From an economic perspective, the plan makes sense. 从经济角度来看，这个计划是合理的。" },
+  { word: "consequence", pron: "/ˈkɒnsɪkwəns/", trans: "后果；结果", example: "She accepted the consequences of her decision. 她接受了自己决定的后果。" },
+  { word: "ambiguous", pron: "/æmˈbɪɡjuəs/", trans: "含糊的；模棱两可的", example: "His answer was deliberately ambiguous. 他的回答是故意含糊其辞的。" },
+  { word: "significant", pron: "/sɪɡˈnɪfɪkənt/", trans: "重大的；显著的", example: "The research shows significant progress. 研究显示出显著的进展。" },
+  { word: "acknowledge", pron: "/əkˈnɒlɪdʒ/", trans: "承认；认可；答谢", example: "We must acknowledge that the problem exists. 我们必须承认问题的存在。" },
+  { word: "controversial", pron: "/ˌkɒntrəˈvɜːʃəl/", trans: "有争议的；引发争论的", example: "Artificial intelligence is a controversial topic. 人工智能是一个有争议的话题。" },
+  { word: "underestimate", pron: "/ˌʌndərˈɛstɪmeɪt/", trans: "低估", example: "Do not underestimate the difficulty of learning a language. 不要低估学语言的难度。" },
+  { word: "demonstrate", pron: "/ˈdɛmənstreɪt/", trans: "证明；展示；演示", example: "She demonstrated her skills during the interview. 她在面试中展示了自己的技能。" },
+  { word: "circumstance", pron: "/ˈsɜːkəmstæns/", trans: "情况；环境；境况", example: "Under no circumstances should you lie. 任何情况下都不应该撒谎。" },
+  { word: "elaborate", pron: "/ɪˈlæbərət/", trans: "详细阐述；精心制作的", example: "Could you elaborate on that point? 你能详细说明那个观点吗？" },
+  { word: "alleviate", pron: "/əˈliːvieɪt/", trans: "减轻；缓和", example: "Exercise can alleviate stress. 运动可以减轻压力。" },
+  { word: "anticipate", pron: "/ænˈtɪsɪpeɪt/", trans: "预期；期望；预料到", example: "We did not anticipate such a strong reaction. 我们没有预料到如此强烈的反应。" },
+  { word: "coherent", pron: "/koʊˈhɪərənt/", trans: "连贯的；有条理的", example: "Please give a coherent explanation. 请给出一个有条理的解释。" },
+  { word: "contradict", pron: "/ˌkɒntrəˈdɪkt/", trans: "与…矛盾；反驳", example: "The new evidence contradicts his earlier statement. 新证据与他之前的陈述相矛盾。" },
+  { word: "emphasize", pron: "/ˈɛmfəsaɪz/", trans: "强调；着重", example: "I want to emphasize the importance of practice. 我想强调练习的重要性。" },
+  { word: "implication", pron: "/ˌɪmplɪˈkeɪʃən/", trans: "含义；暗示；影响", example: "The implications of this decision are far-reaching. 这个决定的影响是深远的。" },
+  { word: "inherent", pron: "/ɪnˈhɪərənt/", trans: "固有的；内在的；天生的", example: "There are inherent risks in every business. 每个生意都有固有的风险。" },
+  { word: "mitigate", pron: "/ˈmɪtɪɡeɪt/", trans: "减轻；缓解；使…温和", example: "We need strategies to mitigate climate change. 我们需要减缓气候变化的策略。" },
+  { word: "objective", pron: "/əbˈdʒɛktɪv/", trans: "客观的；目标；目的", example: "Try to remain objective when making decisions. 做决定时尽量保持客观。" },
+  { word: "perceive", pron: "/pərˈsiːv/", trans: "感知；察觉；认为", example: "How you perceive a problem affects how you solve it. 你如何看待问题影响你如何解决它。" },
+  { word: "prevalent", pron: "/ˈprɛvələnt/", trans: "普遍的；流行的", example: "Smartphone addiction is prevalent among teenagers. 智能手机成瘾在青少年中很普遍。" },
+  { word: "rational", pron: "/ˈræʃənəl/", trans: "理性的；合理的", example: "We need a rational approach to this problem. 我们需要理性地对待这个问题。" },
+  { word: "resilient", pron: "/rɪˈzɪliənt/", trans: "有韧性的；能快速恢复的", example: "Children are more resilient than we think. 孩子们比我们想象的更有韧性。" },
+  { word: "substantial", pron: "/səbˈstænʃəl/", trans: "大量的；实质性的；重要的", example: "There is substantial evidence to support this claim. 有大量证据支持这一说法。" },
+  { word: "nonetheless", pron: "/ˌnʌnðəˈlɛs/", trans: "尽管如此；然而", example: "It was difficult; nonetheless, she succeeded. 这很难，尽管如此，她还是成功了。" },
+  { word: "whereas", pron: "/wɛərˈæz/", trans: "而；然而；鉴于", example: "He prefers action films, whereas she enjoys dramas. 他喜欢动作片，而她喜欢剧情片。" },
+  { word: "furthermore", pron: "/ˈfɜːðəmɔːr/", trans: "此外；而且；更进一步", example: "The plan is costly; furthermore, it may not work. 这个计划代价高昂；此外，它可能行不通。" },
+  { word: "nevertheless", pron: "/ˌnɛvəðəˈlɛs/", trans: "尽管如此；不过", example: "It rained. Nevertheless, we enjoyed the trip. 下雨了。不过，我们还是享受了旅行。" },
+  { word: "subsequently", pron: "/ˈsʌbsɪkwəntli/", trans: "随后；后来；之后", example: "She was arrested and subsequently released. 她被逮捕，随后又被释放了。" },
+  { word: "convince", pron: "/kənˈvɪns/", trans: "说服；使相信", example: "It took a long time to convince him to change his mind. 花了很长时间才说服他改变主意。" },
+  { word: "assume", pron: "/əˈsjuːm/", trans: "假设；认为；承担", example: "Do not assume that everyone shares your opinion. 不要认为每个人都和你观点相同。" },
+  { word: "evaluate", pron: "/ɪˈvæljueɪt/", trans: "评估；评价", example: "We need to evaluate the risks before proceeding. 在继续之前我们需要评估风险。" },
+  { word: "generate", pron: "/ˈdʒɛnəreɪt/", trans: "产生；生成；引发", example: "The new policy generated a lot of debate. 新政策引发了大量争论。" },
+  { word: "indicate", pron: "/ˈɪndɪkeɪt/", trans: "表明；指示；暗示", example: "Research indicates that music improves concentration. 研究表明音乐能提高专注力。" },
+  { word: "justify", pron: "/ˈdʒʌstɪfaɪ/", trans: "证明…正当；为…辩护", example: "Can you justify this expense? 你能证明这笔花费是合理的吗？" },
+  { word: "modify", pron: "/ˈmɒdɪfaɪ/", trans: "修改；调整；修饰", example: "We need to modify our approach. 我们需要调整我们的方法。" },
+  { word: "obtain", pron: "/əbˈteɪn/", trans: "获得；得到", example: "It is not easy to obtain a work visa. 获得工作签证并不容易。" },
+  { word: "retain", pron: "/rɪˈteɪn/", trans: "保留；保持；记住", example: "Reviewing notes helps you retain information. 复习笔记帮助你记住信息。" },
+  { word: "cope with", pron: "/koʊp wɪð/", trans: "应对；处理；应付", example: "How do you cope with stress? 你如何应对压力？" },
+  { word: "attribute to", pron: "/əˈtrɪbjuːt tuː/", trans: "把…归因于", example: "Her success is attributed to hard work. 她的成功归因于努力工作。" },
+  { word: "be inclined to", pron: "/biː ɪnˈklaɪnd tuː/", trans: "倾向于；有…的意愿", example: "I am inclined to agree with your point. 我倾向于同意你的观点。" },
+  { word: "take for granted", pron: "/teɪk fər ˈɡrɑːntɪd/", trans: "认为…理所当然；忽视", example: "We often take clean water for granted. 我们常常认为干净的水是理所当然的。" },
+  { word: "come to terms with", pron: "/kʌm tuː tɜːrmz wɪð/", trans: "接受；妥协；学会接受", example: "She is still coming to terms with the loss. 她仍在学着接受这个损失。" },
+  { word: "draw a conclusion", pron: "/drɔː ə kənˈkluːʒən/", trans: "得出结论", example: "It is too early to draw a conclusion. 现在得出结论还为时过早。" },
+  { word: "shed light on", pron: "/ʃɛd laɪt ɒn/", trans: "阐明；对…有所启发", example: "This study sheds light on how the brain works. 这项研究阐明了大脑的工作方式。" },
+  { word: "in the long run", pron: "/ɪn ðə lɒŋ rʌn/", trans: "从长远来看", example: "In the long run, investing in education pays off. 从长远来看，投资教育是值得的。" },
+  { word: "on the contrary", pron: "/ɒn ðə ˈkɒntrəri/", trans: "恰恰相反；相反地", example: "I am not bored. On the contrary, I find this fascinating. 我不无聊。恰恰相反，我觉得这很迷人。" },
+  { word: "regardless of", pron: "/rɪˈɡɑːrdlɪs ɒv/", trans: "不管；不顾；无论", example: "We must act, regardless of the consequences. 无论后果如何，我们都必须行动。" },
+  { word: "to a certain extent", pron: "/tuː ə ˈsɜːtən ɪkˈstɛnt/", trans: "在某种程度上", example: "To a certain extent, I agree with that view. 在某种程度上，我同意那个观点。" },
+  { word: "as a consequence", pron: "/æz ə ˈkɒnsɪkwəns/", trans: "因此；作为结果", example: "He skipped classes and, as a consequence, failed the exam. 他逃课，因此考试不及格。" }
+];
+
+let currentCard = 0;
+let masteredCards = 0;
+let isFlipped = false;
+
+function flipCard() {
+  isFlipped = !isFlipped;
+  document.getElementById('flashcard').classList.toggle('flipped', isFlipped);
+}
+
+function rateCard(rating) {
+  if (rating === 'easy') masteredCards++;
+  isFlipped = false;
+  document.getElementById('flashcard').classList.remove('flipped');
+  currentCard = (currentCard + 1) % flashcards.length;
+  updateCard();
+}
+
+function updateCard() {
+  const card = flashcards[currentCard];
+  document.getElementById('card-word').textContent = card.word;
+  document.getElementById('card-pron').textContent = card.pron;
+  document.getElementById('card-trans').textContent = card.trans;
+  document.getElementById('card-example').innerHTML = card.example;
+  document.getElementById('card-current').textContent = currentCard + 1;
+  document.getElementById('card-total').textContent = flashcards.length;
+  document.getElementById('card-mastered').textContent = masteredCards;
+  const pct = Math.round((masteredCards / flashcards.length) * 100);
+  document.getElementById('card-progress-fill').style.width = Math.max(2, pct) + '%';
+}
+
+// ===================== CHAT =====================
+const chatResponses = [
+  {
+    keywords: ['i think', 'in my opinion', 'i believe', 'i feel'],
+    response: `Great start with expressing your opinion! 👍 Now level it up — instead of just "I think", try: <em>"From my perspective..."</em> or <em>"I am inclined to believe that..."</em> — these sound much more sophisticated. Can you rephrase your sentence using one of these?`,
+    correction: null
+  },
+  {
+    keywords: ['if i was', 'if he was', 'if she was'],
+    response: `Good attempt at the conditional! One important upgrade:`,
+    correction: { wrong: 'If I was rich, I will buy a house', right: 'If I were rich, I would buy a house', explain: 'Second conditional: "If I WERE" (not was) + WOULD (not will). "Were" is used for all subjects in hypothetical situations.' }
+  },
+  {
+    keywords: ['although', 'however', 'but', 'whereas'],
+    response: `Excellent use of a contrast connector! 🌟 You are clearly thinking at an intermediate level. To make it even stronger, try: <em>"...whereas on the other hand..."</em> or <em>"Despite this, one could argue that..."</em>. Push yourself — rewrite your sentence with a more formal connector!`,
+    correction: null
+  },
+  {
+    keywords: ['more better', 'more easier', 'more faster'],
+    response: `Good thinking — just a small grammar fix here:`,
+    correction: { wrong: 'more better / more faster / more easier', right: 'better / faster / easier', explain: 'Short adjectives (1-2 syllables) form comparatives with -er, NOT "more". "More" is only used with longer adjectives: more intelligent, more significant.' }
+  },
+  {
+    keywords: ['very very', 'very much important', 'very interesting'],
+    response: `I see you want to add emphasis — nice! Let me show you how native speakers do it:`,
+    correction: { wrong: 'very interesting / very important', right: 'fascinating / crucial / significant / compelling', explain: 'Replace "very + adjective" with a stronger single word: very interesting → fascinating, very important → crucial, very big → enormous. This is a key step to sounding fluent!' }
+  },
+  {
+    keywords: ['make me think', 'let me think', 'i think about'],
+    response: `Nice reflection! Here is a useful phrase for conversations: instead of pausing silently, say <em>"That is a thought-provoking question. Let me consider..."</em> or <em>"Off the top of my head, I would say..."</em> — these are natural ways to buy thinking time in English!`,
+    correction: null
+  }
+];
+
+const genericResponses = [
+  `That is a solid sentence! 💪 Now challenge yourself — can you add a reason using <em>"...due to the fact that..."</em> or <em>"...which can be attributed to..."</em>?`,
+  `Well expressed! Let me push you a little — try rephrasing this using the passive voice. For example, instead of "people use phones a lot", try: <em>"Smartphones are widely used by..."</em>`,
+  `Good point! To make your argument more persuasive, try adding evidence: <em>"Research suggests that..."</em> or <em>"It has been shown that..."</em> — these phrases make your English sound academic and confident.`,
+  `Nicely done! One thing that distinguishes B2 speakers is using discourse markers fluently. Try starting your next sentence with: <em>"Furthermore,"</em> or <em>"On the contrary,"</em> or <em>"To a certain extent,"</em>`,
+  `Impressive! You are clearly moving beyond basic English. Here is your next challenge: express the opposite view first, then counter it — <em>"While some argue that..., I would contend that..."</em>`
+];
+
+let genericIdx = 0;
+
+function sendChat() {
+  const input = document.getElementById('chat-input');
+  const text = input.value.trim();
+  if (!text) return;
+
+  const box = document.getElementById('chat-box');
+
+  // User message
+  box.innerHTML += `
+    <div class="chat-msg user">
+      <div class="chat-avatar avatar-user">🙋</div>
+      <div class="chat-bubble bubble-user">${text}</div>
+    </div>
+  `;
+
+  input.value = '';
+
+  setTimeout(() => {
+    const lower = text.toLowerCase();
+    let matched = null;
+    for (const r of chatResponses) {
+      if (r.keywords.some(k => lower.includes(k))) { matched = r; break; }
+    }
+
+    let html = matched ? matched.response : genericResponses[genericIdx % genericResponses.length];
+    if (!matched) genericIdx++;
+
+    let correctionHtml = '';
+    if (matched && matched.correction) {
+      correctionHtml = `<div class="correction-tag">❌ "${matched.correction.wrong}"<br><span class="correct">✅ "${matched.correction.right}"</span><br><small>📖 ${matched.correction.explain}</small></div>`;
+    }
+
+    box.innerHTML += `
+      <div class="chat-msg">
+        <div class="chat-avatar avatar-ai">🧑‍🏫</div>
+        <div class="chat-bubble bubble-ai">${html}${correctionHtml}</div>
+      </div>
+    `;
+    box.scrollTop = box.scrollHeight;
+  }, 600);
+}
+
+function handleChatKey(e) { if (e.key === 'Enter') sendChat(); }
+function fillChat(text) { document.getElementById('chat-input').value = text; document.getElementById('chat-input').focus(); }
+
+// ===================== ACCENT PRACTICE =====================
+const accentPhrases = [
+  { phrase: "I was wondering if you could help me out.", phonetic: "/aɪ wəz ˈwʌndərɪŋ ɪf juː kəd hɛlp miː aʊt/", tip: "礼貌请求的经典句式，'wondering' 和 'if' 连读，语气要轻柔" },
+  { phrase: "To be honest, I have mixed feelings about it.", phonetic: "/tə biː ˈɒnɪst aɪ hæv mɪkst ˈfiːlɪŋz əˈbaʊt ɪt/", tip: "'To be honest' 是固定表达，'mixed feelings' 意为感情复杂" },
+  { phrase: "It depends on the circumstances.", phonetic: "/ɪt dɪˈpɛndz ɒn ðə ˈsɜːkəmstænsɪz/", tip: "'circumstances' 五个音节，重音在 -cum-，是高频口语词" },
+  { phrase: "That makes a lot of sense.", phonetic: "/ðæt meɪks ə lɒt əv sɛns/", tip: "表示同意理解，'a lot of' 快速连读为 'alotta'，非常地道" },
+  { phrase: "I can see both sides of the argument.", phonetic: "/aɪ kæn siː boʊθ saɪdz əv ðiː ˈɑːrɡjʊmənt/", tip: "辩论类核心句型，'both sides' 要清晰，'of the' 轻读" },
+  { phrase: "There is no denying that technology has changed our lives.", phonetic: "/ðɛr ɪz noʊ dɪˈnaɪɪŋ ðæt tɛkˈnɒlədʒi hæz tʃeɪndʒd aʊər laɪvz/", tip: "正式表达，'There is no denying' 引出不可否认的事实" },
+  { phrase: "What strikes me most is the lack of preparation.", phonetic: "/wɒt straɪks miː moʊst ɪz ðə læk əv ˌprɛpəˈreɪʃən/", tip: "'What strikes me' 是地道的引出重点的句型，strikes 意为打动/引起注意" },
+  { phrase: "In the long run, consistency matters more than intensity.", phonetic: "/ɪn ðə lɒŋ rʌn kənˈsɪstənsi ˈmætərz mɔːr ðæn ɪnˈtɛnsɪti/", tip: "长句练习，注意节奏：把句子分成意群来说，不要一口气说完" },
+  { phrase: "Could you elaborate on what you mean by that?", phonetic: "/kʊd juː ɪˈlæbəreɪt ɒn wɒt juː miːn baɪ ðæt/", tip: "要求对方解释的礼貌表达，'elaborate' 是今日重点词汇" },
+  { phrase: "From my perspective, the benefits outweigh the drawbacks.", phonetic: "/frɒm maɪ pərˈspɛktɪv ðə ˈbɛnɪfɪts ˌaʊtˈweɪ ðə ˈdrɔːbæks/", tip: "雅思口语Band 7+的标准表达，'outweigh' 意为利大于弊" }
+];
+
+function speakAccent(i) {
+  speakText(accentPhrases[i].phrase);
+}
+
+function renderAccent() {
+  const list = document.getElementById('accent-list');
+  if (!list) return;
+  list.innerHTML = accentPhrases.map((p, i) => `
+    <div class="accent-item">
+      <div class="accent-phrase">${i + 1}. &ldquo;${p.phrase}&rdquo;</div>
+      <div class="accent-phonetic">${p.phonetic}</div>
+      <div class="accent-tips">💡 ${p.tip}</div>
+      <div class="accent-controls">
+        <button class="play-btn" onclick="speakAccent(${i})">🔊 听发音</button>
+        <span style="font-size:0.82rem;color:var(--gray);margin-left:6px;">我的评分：</span>
+        <div class="score-stars" id="stars-${i}">
+          <span class="star" onclick="rateStar(${i},1)">★</span>
+          <span class="star" onclick="rateStar(${i},2)">★</span>
+          <span class="star" onclick="rateStar(${i},3)">★</span>
+          <span class="star" onclick="rateStar(${i},4)">★</span>
+          <span class="star" onclick="rateStar(${i},5)">★</span>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function rateStar(phraseIdx, stars) {
+  const container = document.getElementById('stars-' + phraseIdx);
+  if (!container) return;
+  const starEls = container.querySelectorAll('.star');
+  starEls.forEach((s, i) => s.classList.toggle('lit', i < stars));
+}
+
+// ===================== 30-DAY PLAN =====================
+const dayTopics = [
+  // Week 1: Opinion & Logic
+  "观点表达","虚拟语气","被动语态","比较与对比","因果关系","让步转折","学术连接词",
+  // Week 2: Topics & Discussion
+  "科技利弊","环境问题","教育话题","社会现象","经济话题","文化差异","媒体与信息",
+  // Week 3: Skills
+  "正式写作","邮件写作","报告结构","辩论策略","总结归纳","数据描述","举例论证",
+  // Week 4: Advanced
+  "雅思口语P1","雅思口语P2","雅思口语P3","正式演讲","即兴表达","复习巩固","模拟测试",
+  // Extra days
+  "词汇扩展","长难句拆解","写作冲刺","听力精听"
+];
+
+function renderPlan() {
+  const container = document.getElementById('plan-weeks');
+  if (!container) return;
+  let html = '';
+  const weeks = [
+    { name: 'Week 1 (Day 1-7)', badge: '基础打底', emoji: '🌱', start: 0 },
+    { name: 'Week 2 (Day 8-14)', badge: '日常对话', emoji: '🗣️', start: 7 },
+    { name: 'Week 3 (Day 15-21)', badge: '语法提升', emoji: '📈', start: 14 },
+    { name: 'Week 4 (Day 22-30)', badge: '挑战冲刺', emoji: '🚀', start: 21 }
+  ];
+
+  weeks.forEach(w => {
+    const days = dayTopics.slice(w.start, w.start + (w.start === 21 ? 9 : 7));
+    html += `<div class="week-block">
+      <div class="week-title">${w.emoji} ${w.name} <span class="week-badge">${w.badge}</span></div>
+      <div class="day-grid">
+        ${days.map((topic, i) => {
+          const dayNum = w.start + i + 1;
+          const cls = dayNum === 1 ? 'today' : dayNum < 1 ? 'completed' : 'locked';
+          return `<div class="day-cell ${cls}" onclick="showDayInfo(${dayNum}, '${topic}')">
+            <div class="day-num">${dayNum}</div>
+            <div class="day-topic">${topic}</div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>`;
+  });
+  container.innerHTML = html;
+}
+
+function showDayInfo(day, topic) {
+  if (day > 1) { alert(`🔒 Day ${day}: "${topic}"\n\n先完成前面的天数解锁此内容！`); return; }
+  alert(`📅 Day ${day}: ${topic}\n\n这就是今天的课程！在"今日课程"标签里开始学习吧。`);
+}
+
+// ===================== ERROR LOG =====================
+let errors = [
+  { wrong: 'I am go to school.', right: 'I am going to school.', explain: '"am go" 错误。进行时用 "am going"', count: 3 },
+  { wrong: 'She don\'t like coffee.', right: 'She doesn\'t like coffee.', explain: 'He/She/It 否定句用 "doesn\'t"（不是 "don\'t"）', count: 2 },
+  { wrong: 'I have 20 years old.', right: 'I am 20 years old.', explain: '英语中说年龄用 "be"（am/is/are），不用 "have"', count: 1 }
+];
+
+function addError() {
+  const wrong = document.getElementById('error-wrong').value.trim();
+  const right = document.getElementById('error-right').value.trim();
+  if (!wrong || !right) { alert('请填写错误和正确的表达！'); return; }
+  errors.push({ wrong, right, explain: '自定义记录', count: 1 });
+  document.getElementById('error-wrong').value = '';
+  document.getElementById('error-right').value = '';
+  renderErrors();
+}
+
+function renderErrors() {
+  const list = document.getElementById('error-list');
+  if (!list) return;
+  list.innerHTML = errors.map(e => `
+    <div class="error-item">
+      <span class="error-count">${e.count}次</span>
+      <div class="error-wrong">${e.wrong}</div>
+      <div class="error-right">✅ ${e.right}</div>
+      <div class="error-explain">📖 ${e.explain}</div>
+    </div>
+  `).join('');
+  document.getElementById('total-errors').textContent = errors.length;
+  document.getElementById('fixed-errors').textContent = Math.floor(errors.length * 0.3);
+}
+
+// ===================== SPEECH =====================
+let _engVoice = null;
+
+function _initVoice() {
+  const voices = window.speechSynthesis.getVoices();
+  _engVoice = voices.find(v => v.lang === 'en-US' && v.localService)
+           || voices.find(v => v.lang.startsWith('en') && v.localService)
+           || voices.find(v => v.lang === 'en-US')
+           || voices.find(v => v.lang.startsWith('en'))
+           || null;
+}
+if ('speechSynthesis' in window) {
+  window.speechSynthesis.onvoiceschanged = _initVoice;
+  _initVoice();
+}
+
+function speakText(text) {
+  if (!('speechSynthesis' in window)) {
+    alert('你的浏览器不支持语音朗读，请使用 Chrome 浏览器！');
+    return;
+  }
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'en-US';
+  u.rate = 0.88;
+  if (_engVoice) u.voice = _engVoice;
+  // Chrome idle bug: resume if paused before speaking
+  if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+  window.speechSynthesis.speak(u);
+}
+
+// ===================== COMPREHENSION =====================
+function submitComprehension() {
+  alert('✅ 很好！记录了你的回答。\n\n坚持看英剧并回答问题，你的听力会进步很快！💪');
+}
+
+function completePractice() {
+  alert('🎉 太棒了！今日练习完成！\n\n你已经学会了用英语做自我介绍！\n明天继续加油！');
+  document.getElementById('check-practice').textContent = '✅';
+  completedSegments['practice'] = true;
+}
+
+// ===================== PANEL NAVIGATION =====================
+function showPanel(btn, name) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('panel-' + name).classList.add('active');
+  btn.classList.add('active');
+
+  if (name === 'accent') renderAccent();
+  if (name === 'plan') renderPlan();
+}
+
+// ===================== PERSISTENCE (multi-user localStorage) =====================
+function getStorageKey()      { return 'ec_v3_' + currentProfile; }
+function getProfilesListKey() { return 'ec_profiles_v3'; }
+function getLastProfileKey()  { return 'ec_last_profile'; }
+
+function getProfilesList() {
+  try { return JSON.parse(localStorage.getItem(getProfilesListKey()) || '[]'); } catch(e) { return []; }
+}
+function saveProfilesList(list) {
+  try { localStorage.setItem(getProfilesListKey(), JSON.stringify(list)); } catch(e) {}
+}
+
+function saveProgress() {
+  if (!currentProfile) return;
+  const data = {
+    streak, lastStudyDate, currentDay, completedDays,
+    todaySegments: completedSegments,
+    todayDate:     todayDateStr(),
+    masteredCards, currentCard, cardRatings, errors, accentStars,
+    wordMemory,    level: currentLevel,
+    achievements: unlockedAchievements
+  };
+  try { localStorage.setItem(getStorageKey(), JSON.stringify(data)); } catch(e) {}
+}
+
+function loadProgress() {
+  if (!currentProfile) return;
+  try {
+    const raw = localStorage.getItem(getStorageKey());
+    if (!raw) return;
+    const data = JSON.parse(raw);
+
+    const today = todayDateStr();
+    lastStudyDate = data.lastStudyDate || '';
+    const dayDiff = dateDiffDays(today, lastStudyDate);
+    streak = (dayDiff === 0) ? (data.streak || 1)
+           : (dayDiff === 1) ? (data.streak || 1)
+           : 1;
+    if (dayDiff > 1) streak = 1;
+
+    currentDay    = data.currentDay    || 1;
+    completedDays = data.completedDays || [];
+    masteredCards = data.masteredCards || 0;
+    currentCard   = data.currentCard   || 0;
+    cardRatings   = data.cardRatings   || {};
+    accentStars   = data.accentStars   || {};
+    wordMemory    = data.wordMemory    || {};
+    if (data.level) currentLevel = data.level;
+    if (data.achievements) unlockedAchievements = data.achievements;
+
+    if (data.todayDate === today) {
+      Object.assign(completedSegments, data.todaySegments || {});
+      const segMap = { vocab:'check-vocab', listen:'check-listen', 'grammar-seg':'check-grammar', speak:'check-speak', practice:'check-practice' };
+      Object.keys(completedSegments).forEach(k => {
+        const el = document.getElementById(segMap[k]);
+        if (el) el.textContent = '✅';
+      });
+    }
+    if (Array.isArray(data.errors) && data.errors.length > 0) errors = data.errors;
+  } catch(e) {}
+}
+
+function todayDateStr() {
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+
+function dateDiffDays(a, b) {
+  if (!b) return 999;
+  const da = new Date(a), db = new Date(b);
+  return Math.round((da - db) / 86400000);
+}
+
+// ===================== PROFILE STATE =====================
+let currentProfile = '';
+let currentLevel   = 'B1+';
+let todayVocab     = [];  // words shown today (set by renderVocab)
+
+// ===================== STREAK & DAY TRACKING =====================
+let streak = 1;
+let lastStudyDate = '';
+let currentDay = 1;
+let completedDays = [];
+let cardRatings = {};
+let accentStars = {};
+
+function markStudyToday() {
+  const today = todayDateStr();
+  if (lastStudyDate === today) return; // already counted today
+  const diff = dateDiffDays(today, lastStudyDate);
+  streak = (diff <= 1 && lastStudyDate !== '') ? streak + 1 : 1;
+  lastStudyDate = today;
+  if (!completedDays.includes(currentDay)) {
+    completedDays.push(currentDay);
+    currentDay = Math.min(currentDay + 1, 30);
+  }
+  updateStreakUI();
+  saveProgress();
+}
+
+function updateStreakUI() {
+  const sn = document.getElementById('streak-num');
+  const dn = document.getElementById('day-num');
+  const lb = document.getElementById('level-badge');
+  const ub = document.getElementById('user-badge');
+  if (sn) sn.textContent = streak;
+  if (dn) dn.textContent = currentDay;
+  const lv = LEVEL_INFO[currentLevel] || LEVEL_INFO['B1+'];
+  if (lb) {
+    lb.textContent = lv.label;
+    lb.style.background = lv.color + '33';
+    lb.style.borderLeft = '3px solid ' + lv.color;
+  }
+  if (ub) ub.textContent = '👤 ' + (currentProfile || '未登录');
+  // Also update lesson panel header note
+  const lessonNote = document.querySelector('.lesson-content p strong');
+  if (lessonNote) lessonNote.textContent = lv.label + ' · Day ' + currentDay;
+}
+
+function updateAllUI() {
+  updateStreakUI();
+  updateCard();
+  renderErrors();
+  updateLessonIntro();
+}
+
+function updateLessonIntro() {
+  const lv = LEVEL_INFO[currentLevel] || LEVEL_INFO['B1+'];
+  // Calendar-day info for display
+  const epoch = new Date('2026-01-01');
+  const today = new Date(); today.setHours(0,0,0,0);
+  const dayIndex = Math.floor((today - epoch) / 86400000);
+  const bank = vocabBanks[currentLevel] || vocabBanks['B1+'];
+  const total = bank.length;
+  const offset = (dayIndex * 10) % total;
+  const sampleWord = bank[offset] ? bank[offset].word : '';
+
+  const line = document.getElementById('lesson-level-line');
+  const tip  = document.getElementById('lesson-tip-box');
+  if (line) line.innerHTML = '当前等级：<strong>' + lv.label + ' · ' + lv.sublabel + '</strong> &nbsp;·&nbsp; 今日词汇预览：<em>' + sampleWord + '...</em>';
+  if (tip)  tip.innerHTML  = '<strong>💡 今日目标（Day ' + currentDay + '）：</strong> 掌握10个' + lv.badge + '级词汇，完成语法、口语、听力练习，每日20分钟坚持即是进步！';
+}
+
+// ===================== PATCH: save on every action =====================
+const _origRateCard = rateCard;
+rateCard = function(rating) {
+  _origRateCard(rating);
+  cardRatings[currentCard] = rating;
+  saveProgress();
+};
+
+const _origLoadSegment = loadSegment;
+loadSegment = function(name) {
+  _origLoadSegment(name);
+  markStudyToday();
+  saveProgress();
+};
+
+const _origAddError = addError;
+addError = function() {
+  _origAddError();
+  saveProgress();
+};
+
+const _origRateStar = rateStar;
+rateStar = function(idx, stars) {
+  _origRateStar(idx, stars);
+  accentStars[idx] = stars;
+  saveProgress();
+};
+
+const _origCompletePractice = completePractice;
+completePractice = function() {
+  _origCompletePractice();
+  saveProgress();
+};
+
+// ===================== PATCH: render plan with saved completion =====================
+const _origRenderPlan = renderPlan;
+renderPlan = function() {
+  _origRenderPlan();
+  // Re-colour completed days
+  completedDays.forEach(d => {
+    document.querySelectorAll('.day-cell').forEach(el => {
+      if (parseInt(el.querySelector('.day-num').textContent) === d) {
+        el.classList.remove('locked','today');
+        el.classList.add('completed');
+      }
+    });
+  });
+  // Mark current day as today
+  document.querySelectorAll('.day-cell').forEach(el => {
+    if (parseInt(el.querySelector('.day-num').textContent) === currentDay && !completedDays.includes(currentDay)) {
+      el.classList.remove('locked','completed');
+      el.classList.add('today');
+    }
+  });
+};
+
+// Patch showDayInfo to use currentDay
+const _origShowDayInfo = showDayInfo;
+showDayInfo = function(day, topic) {
+  if (completedDays.includes(day)) {
+    alert('✅ Day ' + day + ': ' + topic + '\n\n你已经完成了这一天！继续保持！');
+    return;
+  }
+  if (day > currentDay) {
+    alert('🔒 Day ' + day + ': ' + topic + '\n\n先完成 Day ' + currentDay + ' 解锁此内容！');
+    return;
+  }
+  alert('📅 Day ' + day + ': ' + topic + '\n\n这就是今天的课程！点击"今日课程"标签开始学习吧。');
+};
+
+// ===================== RESTORE ACCENT STARS after render =====================
+const _origRenderAccent = renderAccent;
+renderAccent = function() {
+  _origRenderAccent();
+  Object.entries(accentStars).forEach(([idx, stars]) => {
+    const container = document.getElementById('stars-' + idx);
+    if (!container) return;
+    container.querySelectorAll('.star').forEach((s, i) => s.classList.toggle('lit', i < stars));
+  });
+};
+
+// ===================== PROFILE MANAGEMENT =====================
+let _modalSelectedLevel  = 'B1+';
+let _settingsSelectedLevel = 'B1+';
+let _addSelectedLevel    = 'B1+';
+
+function initProfiles() {
+  const profiles = getProfilesList();
+  if (profiles.length === 0) {
+    showWelcomeModal();
+  } else {
+    const last = localStorage.getItem(getLastProfileKey()) || '';
+    const found = profiles.find(p => p.name === last) || profiles[0];
+    loadProfileData(found.name, found.level);
+  }
+}
+
+function loadProfileData(name, level) {
+  currentProfile = name;
+  currentLevel   = level || 'B1+';
+  // Reset state before loading
+  streak = 1; lastStudyDate = ''; currentDay = 1; completedDays = [];
+  masteredCards = 0; currentCard = 0; cardRatings = {}; accentStars = {};
+  wordMemory = {}; errors = [
+    { wrong: 'I am go to school.', right: 'I am going to school.', explain: '"am go" 错误，进行时用 "am going"', count: 3 },
+    { wrong: 'She don\'t like coffee.', right: 'She doesn\'t like coffee.', explain: 'He/She/It 否定用 "doesn\'t"', count: 2 }
+  ];
+  Object.keys(completedSegments).forEach(k => { delete completedSegments[k]; });
+  loadProgress();
+  updateAllUI();
+  hideModal();
+  try { localStorage.setItem(getLastProfileKey(), name); } catch(e) {}
+}
+
+function createProfile(name, level) {
+  name = (name || '').trim();
+  if (!name) return;
+  const profiles = getProfilesList();
+  if (!profiles.find(p => p.name === name)) {
+    profiles.push({ name, level: level || 'B1+' });
+    saveProfilesList(profiles);
+  }
+  loadProfileData(name, level);
+}
+
+function switchToProfile(name) {
+  const profiles = getProfilesList();
+  const p = profiles.find(x => x.name === name);
+  if (p) loadProfileData(p.name, p.level);
+}
+
+function updateProfileLevel(newLevel) {
+  const profiles = getProfilesList();
+  const idx = profiles.findIndex(p => p.name === currentProfile);
+  if (idx >= 0) { profiles[idx].level = newLevel; saveProfilesList(profiles); }
+  currentLevel = newLevel;
+  saveProgress();
+  updateAllUI();
+  hideModal();
+}
+
+// ===================== MODAL RENDERING =====================
+function hideModal() {
+  document.getElementById('modal-overlay').classList.add('hidden');
+}
+
+function _levelGrid(levels, selectedKey, btnPrefix, onclickFn) {
+  return levels.map(k => {
+    const lv = LEVEL_INFO[k];
+    const sel = k === selectedKey;
+    return '<button class="level-btn' + (sel?' selected':'') + '" id="' + btnPrefix + k + '" onclick="' + onclickFn + '(\'' + k + '\')" style="' + (sel?'border-color:'+lv.color+';background:'+lv.bg:'') + '">' +
+      '<span class="level-btn-check">✅</span>' +
+      '<span class="level-btn-tag" style="background:' + lv.color + '">' + lv.badge + '</span>' +
+      '<div class="level-btn-name">' + lv.label + '</div>' +
+      '<div class="level-btn-desc">' + lv.sublabel + '</div>' +
+      '<div class="level-btn-desc" style="margin-top:3px;font-size:0.7rem;">' + lv.desc + '</div>' +
+      '</button>';
+  }).join('');
+}
+
+function selectModalLevel(k) {
+  _modalSelectedLevel = k;
+  _applyLevelStyle('wlvbtn-', k);
+}
+function selectSettingsLevel(k) {
+  _settingsSelectedLevel = k;
+  _applyLevelStyle('slvbtn-', k);
+}
+function selectAddLevel(k) {
+  _addSelectedLevel = k;
+  _applyLevelStyle('alvbtn-', k);
+}
+function _applyLevelStyle(prefix, selected) {
+  Object.keys(LEVEL_INFO).forEach(k => {
+    const btn = document.getElementById(prefix + k);
+    if (!btn) return;
+    const lv = LEVEL_INFO[k];
+    const sel = k === selected;
+    btn.classList.toggle('selected', sel);
+    btn.style.borderColor = sel ? lv.color : '#e5e7eb';
+    btn.style.background  = sel ? lv.bg    : 'white';
+  });
+}
+
+function showWelcomeModal() {
+  document.getElementById('modal-overlay').classList.remove('hidden');
+  const levels = Object.keys(LEVEL_INFO);
+  _modalSelectedLevel = 'B1+';
+  document.getElementById('modal-content').innerHTML =
+    '<div class="modal-title">👋 欢迎使用 English Daily Coach</div>' +
+    '<div class="modal-sub">创建你的学习档案，选择适合自己的英语等级 · 每次进步都会被记录</div>' +
+    '<label style="font-weight:700;font-size:0.9rem;color:var(--dark);display:block;margin-bottom:8px;">👤 你的名字</label>' +
+    '<input type="text" class="profile-name-input" id="wl-name" placeholder="输入名字（如：小明 / My Name）" maxlength="20">' +
+    '<label style="font-weight:700;font-size:0.9rem;color:var(--dark);display:block;margin-bottom:10px;">📊 选择你的英语水平</label>' +
+    '<div class="level-grid">' + _levelGrid(levels, 'B1+', 'wlvbtn-', 'selectModalLevel') + '</div>' +
+    '<button class="modal-btn" onclick="submitWelcome()">🚀 开始我的学习之旅！</button>' +
+    '<div style="font-size:0.78rem;color:var(--gray);text-align:center;margin-top:8px;">不确定选哪个？选"四级"，系统会根据你的表现自动建议调整。</div>';
+  _applyLevelStyle('wlvbtn-', 'B1+');
+}
+
+function submitWelcome() {
+  const name = (document.getElementById('wl-name').value || '').trim();
+  const inp = document.getElementById('wl-name');
+  if (!name) { inp.style.borderColor = 'var(--red)'; inp.focus(); return; }
+  createProfile(name, _modalSelectedLevel);
+}
+
+function showSettingsModal() {
+  document.getElementById('modal-overlay').classList.remove('hidden');
+  _settingsSelectedLevel = currentLevel;
+  _addSelectedLevel = 'B1+';
+  const profiles = getProfilesList();
+  const levels = Object.keys(LEVEL_INFO);
+  const analysis = getLevelAnalysis();
+
+  let analysisBanner = '';
+  if (analysis && analysis.suggestion && analysis.seen >= 5) {
+    const s = analysis.suggestion;
+    const newLv = LEVEL_INFO[s.level] || {};
+    const col = s.dir === 'up' ? 'var(--green)' : 'var(--accent)';
+    analysisBanner = '<div style="background:' + (s.dir==='up'?'var(--green-light)':'var(--accent-light)') + ';border-radius:10px;padding:12px;margin-bottom:16px;border-left:4px solid ' + col + '">' +
+      '<div style="font-weight:700;font-size:0.9rem;">' + (s.dir==='up'?'📈 AI建议：你已经可以升级了！':'📉 AI建议：先巩固当前等级') + '</div>' +
+      '<div style="font-size:0.8rem;color:var(--gray);margin-top:3px;">' + s.reason + '</div>' +
+      '<button onclick="updateProfileLevel(\'' + s.level + '\')" style="margin-top:8px;background:' + col + ';color:white;border:none;border-radius:6px;padding:5px 14px;font-size:0.82rem;cursor:pointer;font-weight:600;">切换到 ' + (newLv.label || s.level) + '</button>' +
+      '</div>';
+  }
+
+  let statsHtml = '';
+  if (analysis && analysis.seen >= 3) {
+    const pct = n => Math.round(n / analysis.seen * 100);
+    statsHtml = '<div style="background:var(--gray-light);border-radius:10px;padding:12px;margin-bottom:14px;">' +
+      '<div style="font-weight:700;font-size:0.85rem;margin-bottom:8px;">📊 词汇掌握分析（' + analysis.seen + '个已评分）</div>' +
+      '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;">' +
+      '<div style="background:var(--red-light);border-radius:8px;padding:8px;"><div style="font-size:1.2rem;font-weight:800;color:var(--red);">' + pct(analysis.hard) + '%</div><div style="font-size:0.72rem;color:var(--gray);">😰 困难</div></div>' +
+      '<div style="background:var(--accent-light);border-radius:8px;padding:8px;"><div style="font-size:1.2rem;font-weight:800;color:#b45309;">' + pct(analysis.ok) + '%</div><div style="font-size:0.72rem;color:var(--gray);">🙂 还好</div></div>' +
+      '<div style="background:var(--green-light);border-radius:8px;padding:8px;"><div style="font-size:1.2rem;font-weight:800;color:var(--green);">' + pct(analysis.easy) + '%</div><div style="font-size:0.72rem;color:var(--gray);">😄 简单</div></div>' +
+      '</div></div>';
+  }
+
+  const profileListHtml = profiles.map(p => {
+    const isActive = p.name === currentProfile;
+    const lv = LEVEL_INFO[p.level] || LEVEL_INFO['B1+'];
+    return '<div class="profile-item ' + (isActive?'active-profile':'') + '" onclick="' + (isActive?'':('switchToProfile(\'' + p.name + '\')')) + '">' +
+      '<div><div class="profile-item-name">👤 ' + p.name + '</div>' +
+      '<div class="profile-item-level">' + lv.label + ' · Day ' + (isActive ? currentDay : '?') + ' / 30</div></div>' +
+      '<div>' + (isActive ? '<span class="profile-item-badge">当前</span>' : '<span style="color:var(--primary);font-size:0.82rem;font-weight:700;">切换→</span>') + '</div>' +
+      '</div>';
+  }).join('');
+
+  document.getElementById('modal-content').innerHTML =
+    '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">' +
+    '<div class="modal-title">⚙️ 设置与档案</div>' +
+    '<button onclick="hideModal()" style="background:none;border:none;font-size:1.3rem;cursor:pointer;color:var(--gray);">✕</button>' +
+    '</div>' +
+    analysisBanner +
+    statsHtml +
+    '<div style="font-weight:700;font-size:0.9rem;color:var(--dark);margin-bottom:8px;">👥 学习档案</div>' +
+    '<div class="profile-list">' + profileListHtml + '</div>' +
+    '<details style="margin-bottom:14px;">' +
+    '<summary style="cursor:pointer;font-weight:700;font-size:0.85rem;color:var(--primary);padding:8px 12px;background:var(--primary-light);border-radius:8px;list-style:none;">➕ 添加新用户（如：女朋友）</summary>' +
+    '<div class="add-profile-form">' +
+    '<h4>创建新档案</h4>' +
+    '<input type="text" class="profile-name-input" id="add-pname" placeholder="输入名字..." maxlength="20" style="margin-bottom:8px;">' +
+    '<div class="level-grid">' + _levelGrid(levels.slice(0,4), 'B1+', 'alvbtn-', 'selectAddLevel') + '</div>' +
+    '<button class="modal-btn" style="margin-top:4px;" onclick="submitAddProfile()">✅ 创建档案</button>' +
+    '</div></details>' +
+    '<div style="font-weight:700;font-size:0.9rem;color:var(--dark);margin-bottom:8px;">📊 调整 ' + currentProfile + ' 的等级</div>' +
+    '<div class="level-grid">' + _levelGrid(levels, currentLevel, 'slvbtn-', 'selectSettingsLevel') + '</div>' +
+    '<button class="modal-btn" onclick="applySettingsLevel()" style="margin-top:8px;">💾 保存等级</button>' +
+    '<button class="modal-btn secondary" onclick="hideModal()">关闭</button>';
+}
+
+function submitAddProfile() {
+  const name = (document.getElementById('add-pname').value || '').trim();
+  if (!name) return;
+  createProfile(name, _addSelectedLevel || 'B1+');
+}
+
+function applySettingsLevel() {
+  updateProfileLevel(_settingsSelectedLevel);
+}
+
+// ===================== INIT =====================
+initProfiles();
+
+// ===================== PWA SERVICE WORKER =====================
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js')
+      .then(reg => console.log('SW registered:', reg.scope))
+      .catch(err => console.log('SW error:', err));
+  });
+}
+</script>
+</body>
+</html>
