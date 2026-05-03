@@ -172,6 +172,22 @@
 
   .timer-btn:hover { background: rgba(255,255,255,0.4); }
 
+  .timer-preset {
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.35);
+    color: white;
+    border-radius: 8px;
+    padding: 3px 9px;
+    margin: 0 2px;
+    cursor: pointer;
+    font-size: 0.75rem;
+    font-weight: 600;
+    transition: all 0.15s;
+    font-family: inherit;
+  }
+  .timer-preset:hover { background: rgba(255,255,255,0.28); }
+  .timer-preset.active { background: white; color: var(--primary); border-color: white; }
+
   /* LESSON SEGMENTS */
   .lesson-segments {
     display: grid;
@@ -1002,6 +1018,14 @@
         <button class="timer-btn" onclick="pauseTimer()">⏸ 暂停 Pause</button>
         <button class="timer-btn" onclick="resetTimer()">↺ 重置 Reset</button>
       </div>
+      <div id="timer-presets" style="margin-top:10px;font-size:0.78rem;opacity:0.85;">
+        <span style="margin-right:6px;">时长：</span>
+        <button class="timer-preset" data-min="10" onclick="setTimerMinutes(10)">10 min</button>
+        <button class="timer-preset" data-min="15" onclick="setTimerMinutes(15)">15 min</button>
+        <button class="timer-preset" data-min="20" onclick="setTimerMinutes(20)">20 min</button>
+        <button class="timer-preset" data-min="25" onclick="setTimerMinutes(25)">25 min</button>
+        <button class="timer-preset" data-min="30" onclick="setTimerMinutes(30)">30 min</button>
+      </div>
     </div>
 
     <div class="lesson-segments">
@@ -1080,7 +1104,8 @@
     </div>
 
     <div class="tip-box">
-      <strong>💡 间隔重复法：</strong> 难的单词更频繁复习，简单的隔几天复习，这样记忆效果最好！
+      <strong>💡 间隔重复法：</strong> 难的单词更频繁复习，简单的隔几天复习，这样记忆效果最好！<br>
+      <span style="font-size:0.8rem;color:var(--gray);">⌨️ 键盘：<kbd>Space</kbd> 翻转 · <kbd>1</kbd> 难 · <kbd>2</kbd> 还好 · <kbd>3</kbd> 简单</span>
     </div>
   </div>
 
@@ -1340,8 +1365,13 @@
 
 <script>
 // ===================== TIMER =====================
+const TIMER_PREF_KEY = 'ec_timer_minutes';
 let timerInterval = null;
-let timerSeconds = 1200;
+let timerMinutes = (() => {
+  const saved = parseInt(localStorage.getItem(TIMER_PREF_KEY) || '20', 10);
+  return [10, 15, 20, 25, 30].includes(saved) ? saved : 20;
+})();
+let timerSeconds = timerMinutes * 60;
 let timerRunning = false;
 
 function startTimer() {
@@ -1362,14 +1392,29 @@ function pauseTimer() {
 function resetTimer() {
   clearInterval(timerInterval);
   timerRunning = false;
-  timerSeconds = 1200;
+  timerSeconds = timerMinutes * 60;
   updateTimerDisplay();
+}
+
+function setTimerMinutes(min) {
+  if (![10, 15, 20, 25, 30].includes(min)) return;
+  timerMinutes = min;
+  try { localStorage.setItem(TIMER_PREF_KEY, String(min)); } catch(e) {}
+  resetTimer();
+  _updateTimerPresetUI();
+}
+
+function _updateTimerPresetUI() {
+  document.querySelectorAll('.timer-preset').forEach(btn => {
+    btn.classList.toggle('active', parseInt(btn.dataset.min, 10) === timerMinutes);
+  });
 }
 
 function updateTimerDisplay() {
   const m = Math.floor(timerSeconds / 60).toString().padStart(2, '0');
   const s = (timerSeconds % 60).toString().padStart(2, '0');
-  document.getElementById('timer-display').textContent = m + ':' + s;
+  const el = document.getElementById('timer-display');
+  if (el) el.textContent = m + ':' + s;
 }
 
 // ===================== LESSON SEGMENTS =====================
@@ -2315,7 +2360,7 @@ const vocabWords = [
 
 function speakVocab(i) {
   const v = todayVocab[i];
-  if (v) speakText(v.word + '. ' + v.example);
+  if (v) speakText(v.word + '. ' + getDisplayExample(v));
 }
 
 // ---- Part-of-speech guesser ----
@@ -2336,6 +2381,80 @@ function guessPos(word, trans) {
   return 'v.';
 }
 
+// ---- Display-time example sanitiser ----
+// The bundled vocab bank stores example sentences generated from a few fixed
+// templates with no regard for the word's part of speech, which produces lots
+// of broken English ("He decided to fail the issue as quickly as possible.").
+// At render time we detect those template sentences and swap them for a
+// POS-appropriate template so the example is at least grammatical.
+const _NONSENSE_TEMPLATES = [
+  /^He decided to .+ the issue as quickly as possible\.$/i,
+  /^They managed to .+ the problem with a creative solution\.$/i,
+  /^It is wise to .+ carefully when facing this situation\.$/i,
+  /^She needs to .+ her plan before the meeting starts\.$/i,
+  /^Learning to .+ well is an important professional skill\.$/i,
+  /^You should .+ this task before the end of the day\.$/i,
+  /^The .+ of this project requires careful planning\.$/i,
+  /^Understanding .+ is key to making better decisions\.$/i,
+  /^The team discussed the .+ of the new strategy\.$/i,
+  /^He wrote a report about the .+ in modern society\.$/i,
+  /^Good .+ is essential for achieving long-term success\.$/i,
+  /^She has developed a deep understanding of .+ over time\.$/i,
+  /^She gave a .+ and well-prepared response to the question\.$/i,
+  /^His .+ attitude helped the whole team stay motivated\.$/i,
+  /^A .+ approach to learning leads to better outcomes\.$/i,
+  /^The situation became quite .+ as the deadline approached\.$/i,
+  /^It is .+ to review your work before submitting it\.$/i,
+  /^The results were surprisingly .+ given the circumstances\.$/i,
+  /^He spoke .+ and clearly in front of the audience\.$/i,
+  /^She .+ realized that preparation was the key to success\.$/i,
+  /^He .+ chose the most efficient path to solve the problem\.$/i,
+  /^They .+ achieved their goal through consistent hard work\.$/i,
+  /^The team .+ adapted their strategy to meet new demands\.$/i,
+  /^She .+ completed all her assignments before the deadline\.$/i,
+];
+
+const _POS_TEMPLATES = {
+  'v.': [
+    'It is important to learn how to {W} well.',
+    'You should try to {W} more often.',
+    'We need to {W} this together.',
+    'Could you help me {W} this?',
+    'Many people {W} every week.',
+  ],
+  'n.': [
+    'The {W} is something we should think about.',
+    'Without a clear {W}, things will be difficult.',
+    'Her {W} surprised everyone in the room.',
+    'Let me give you an example of a {W}.',
+    'We had a long discussion about the {W}.',
+  ],
+  'adj.': [
+    'The result was quite {W}.',
+    'I find this idea rather {W}.',
+    'She gave a {W} response to the question.',
+    'It was a {W} day at school.',
+    'He seemed {W} during the meeting.',
+  ],
+  'adv.': [
+    'She answered the question {W}.',
+    'He explained the plan {W} so everyone understood.',
+    'They moved {W} across the room.',
+    'I would {W} agree with what you said.',
+    'The team finished the task {W}.',
+  ],
+};
+
+function getDisplayExample(v) {
+  const ex = (v && v.example) || '';
+  if (!ex || !_NONSENSE_TEMPLATES.some(rx => rx.test(ex))) return ex;
+  const pos = guessPos(v.word, v.trans);
+  const tpl = _POS_TEMPLATES[pos] || _POS_TEMPLATES['v.'];
+  let hash = 0;
+  for (let i = 0; i < v.word.length; i++) hash = (hash * 31 + v.word.charCodeAt(i)) >>> 0;
+  return tpl[hash % tpl.length].replace('{W}', v.word);
+}
+
 // ---- Vocab detail modal ----
 function showVocabDetail(i) {
   const v = todayVocab[i];
@@ -2348,7 +2467,8 @@ function showVocabDetail(i) {
   const lastRating = mem && mem.ratings.length ? mem.ratings[mem.ratings.length - 1] : null;
 
   // Build example: bold the target word in the example
-  const highlighted = v.example.replace(
+  const example = getDisplayExample(v);
+  const highlighted = example.replace(
     new RegExp('\\b' + v.word + '\\b', 'i'),
     match => '<strong style="color:var(--primary);">' + match + '</strong>'
   );
@@ -2381,7 +2501,7 @@ function showVocabDetail(i) {
     '</div>' +
     '<div style="display:flex;gap:10px;margin-bottom:16px;">' +
       '<button onclick="speakText(\'' + v.word.replace(/'/g,"\\'") + '\')" style="flex:1;background:var(--primary-light);color:var(--primary);border:2px solid var(--primary);border-radius:10px;padding:10px;font-size:0.88rem;font-weight:700;cursor:pointer;">🔊 朗读单词</button>' +
-      '<button onclick="speakText(\'' + v.example.replace(/'/g,"\\'") + '\')" style="flex:1;background:var(--purple-light);color:var(--purple);border:2px solid var(--purple);border-radius:10px;padding:10px;font-size:0.88rem;font-weight:700;cursor:pointer;">🔊 朗读例句</button>' +
+      '<button onclick="speakText(\'' + example.replace(/'/g,"\\'") + '\')" style="flex:1;background:var(--purple-light);color:var(--purple);border:2px solid var(--purple);border-radius:10px;padding:10px;font-size:0.88rem;font-weight:700;cursor:pointer;">🔊 朗读例句</button>' +
     '</div>' +
     '<div style="font-size:0.82rem;color:var(--gray);margin-bottom:8px;text-align:center;">💡 评分后 AI 自动安排下次复习时间</div>' +
     '<div style="display:flex;gap:8px;">' +
@@ -2437,7 +2557,7 @@ function renderVocab() {
       '<div class="vocab-word">' + v.word + posBadge + dueBadge + '</div>' +
       '<div class="vocab-pron">' + v.pron + '</div>' +
       '<div class="vocab-trans">' + v.trans + '</div>' +
-      '<div class="vocab-example">&ldquo;' + v.example + '&rdquo;</div>' +
+      '<div class="vocab-example">&ldquo;' + getDisplayExample(v) + '&rdquo;</div>' +
       '<div style="font-size:0.72rem;color:var(--gray);margin-top:6px;opacity:0.7;">👆 点击查看详情 / 朗读 / 评分</div>' +
       '</div>';
   }).join('');
@@ -2921,7 +3041,7 @@ function loadProgress() {
         if (el) el.textContent = '✅';
       });
     }
-    if (Array.isArray(data.errors) && data.errors.length > 0) errors = data.errors;
+    if (Array.isArray(data.errors)) errors = data.errors;
   } catch(e) {}
 }
 
@@ -2977,9 +3097,6 @@ function updateStreakUI() {
     lb.style.borderLeft = '3px solid ' + lv.color;
   }
   if (ub) ub.textContent = '👤 ' + (currentProfile || '未登录');
-  // Also update lesson panel header note
-  const lessonNote = document.querySelector('.lesson-content p strong');
-  if (lessonNote) lessonNote.textContent = lv.label + ' · Day ' + currentDay;
 }
 
 function updateAllUI() {
@@ -3288,8 +3405,24 @@ function applySettingsLevel() {
   updateProfileLevel(_settingsSelectedLevel);
 }
 
+// ===================== KEYBOARD SHORTCUTS (flashcards) =====================
+document.addEventListener('keydown', (e) => {
+  // Skip when user is typing in a form field
+  const tag = (e.target && e.target.tagName) || '';
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || e.target.isContentEditable) return;
+  // Only when the flashcard panel is the active one
+  const panel = document.getElementById('panel-flashcard');
+  if (!panel || !panel.classList.contains('active')) return;
+  if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); flipCard(); }
+  else if (e.key === '1') rateCard('hard');
+  else if (e.key === '2') rateCard('ok');
+  else if (e.key === '3') rateCard('easy');
+});
+
 // ===================== INIT =====================
 initProfiles();
+updateTimerDisplay();
+_updateTimerPresetUI();
 
 // ===================== PWA SERVICE WORKER =====================
 if ('serviceWorker' in navigator) {

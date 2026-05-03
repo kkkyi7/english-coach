@@ -1,5 +1,5 @@
 // Service Worker for 英语每日教练 PWA
-const CACHE_NAME = 'english-coach-v1';
+const CACHE_NAME = 'english-coach-v2';
 const ASSETS = [
   './index.html',
   './manifest.json',
